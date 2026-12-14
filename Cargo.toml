@@ -75,7 +75,6 @@ edition.workspace = true
 description = "Voxels. Everywhere."
 license.workspace = true
 repository.workspace = true
-homepage = "https://github.com/leynos/thysalion"
 readme = "README.md"
 keywords = ["game"]
 categories = ["game"]
