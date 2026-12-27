@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: DRAFT
+Status: APPROVED
 
 ## Purpose / big picture
 
@@ -65,10 +65,10 @@ Read these before starting, in this order.
   consumers of this task.
 - [thysalion-design.md](../thysalion-design.md) §7.3 (scene format) and §7.4
   (authoring pipeline).
-- [adr-006-scene-document-model.md](../adr-006-scene-document-model.md), which
-  covers the document/domain split, the canonical byte form, and the
+- [adr-006-scene-document-model.md](../adrs/adr-0006-scene-document-model.md),
+  which covers the document/domain split, the canonical byte form, and the
   compatibility (version) policy.
-  [adr-005-workspace-crate-layout.md](../adr-005-workspace-crate-layout.md)
+  [adr-005-workspace-crate-layout.md](../adrs/adr-0005-workspace-crate-layout.md)
   covers crate layering.
 - [world-plane-architecture.md](../world-plane-architecture.md): the scene
   format reference, the version-history table (Table 6), and "What this plane
@@ -255,7 +255,7 @@ Hard invariants. Violation requires escalation, not a workaround.
 - [x] (2026-09-22) Draft ExecPlan written.
 - [x] (2026-09-22) Expert design review completed (six-lens panel), and its
   findings folded in (revision 2).
-- [ ] Plan approved by the user.
+- [x] (2026-12-26) Plan approved by the user before implementation.
 - [ ] EP-M0: prototype the schemars, `jsonschema`, and `rstest-bdd` mechanics
   (throwaway).
 - [ ] EP-M1: the emitter with stamp, integer fidelity, and canonical
@@ -315,6 +315,9 @@ Hard invariants. Violation requires escalation, not a workaround.
   theorem.
 
 ## Decision log
+
+- 2026-12-26. Main now assigns ADR 0007 to CV005 and 0008 to replay.
+  Use the next available number in `docs/adrs/` for the schema decision.
 
 - D1 — Decision: the artefact lives at
   `schemas/scene-document-<major>.<minor>.schema.json`, at the repository root.
@@ -567,7 +570,7 @@ Upstream artefacts, at the revisions current on `main` at `de78972`:
 - DESIGN-7.4: design §7.4, covering the authoring pipeline that emits JSON and
   the claim that CI regenerates the fixtures.
 - ADR-006:
-  [adr-006-scene-document-model.md](../adr-006-scene-document-model.md),
+  [adr-006-scene-document-model.md](../adrs/adr-0006-scene-document-model.md),
   covering the document/domain split, the canonical form, and the compatibility
   policy.
 - ADR-005: crate layering, under which `thysalion-world` is the dependency
@@ -900,17 +903,17 @@ commit the test and the code together.
    CHECK_JSONSCHEMA ?= uvx --exclude-newer 2026-09-22 --from check-jsonschema==0.38.0 check-jsonschema
 
    schema: ## Regenerate the published scene document JSON Schema
-   	$(SCENE_SCHEMA_TOOL) --write $(SCENE_SCHEMA_DIR) \
-   		--expect-version $(SCENE_SCHEMA_VERSION)
+       $(SCENE_SCHEMA_TOOL) --write $(SCENE_SCHEMA_DIR) \
+           --expect-version $(SCENE_SCHEMA_VERSION)
 
    schema-validate: ## Validate fixture scenes against the schema without Cargo
-   	$(CHECK_JSONSCHEMA) --check-metaschema $(SCENE_SCHEMA_DIR)/*.schema.json
-   	$(CHECK_JSONSCHEMA) --schemafile $(SCENE_SCHEMA) assets/scenes/*.scene.json
+       $(CHECK_JSONSCHEMA) --check-metaschema $(SCENE_SCHEMA_DIR)/*.schema.json
+       $(CHECK_JSONSCHEMA) --schemafile $(SCENE_SCHEMA) assets/scenes/*.scene.json
 
    schema-check: ## Verify the published schema is current, then validate
-   	$(SCENE_SCHEMA_TOOL) --check $(SCENE_SCHEMA_DIR) \
-   		--expect-version $(SCENE_SCHEMA_VERSION)
-   	+$(MAKE) schema-validate
+       $(SCENE_SCHEMA_TOOL) --check $(SCENE_SCHEMA_DIR) \
+           --expect-version $(SCENE_SCHEMA_VERSION)
+       +$(MAKE) schema-validate
    ```
 
 7. Run `make schema` and commit `schemas/scene-document-1.0.schema.json`
@@ -1195,6 +1198,18 @@ cannot reach the network locally, the byte comparison still runs in
 `cargo test`, and `make schema-validate` can be retried later.
 
 ## Artefacts and notes
+
+- 2026-12-27. Rebased onto `37a15c9`. The shared spelling dictionary
+  accepts the Tokio example without the old local exception. The baseline
+  `make test` passed (349 nextest passes, two skipped, plus doctests and the
+  feature-disabled check). Type checking passed. The first lint run stopped at
+  a missing Clippy executable. Use the complete installation of the same pinned
+  nightly for lint.
+- EP-M0. Adding only `jsonschema = "=0.57.0"` with default features disabled
+  to a scratch copy of the world crate added 26 package versions (25 new names)
+  to the lockfile. All 26 appeared in
+  `cargo tree -p thysalion-world -e normal,dev`. The scratch workspace passed
+  `make audit` with 18 allowed warnings, within the dependency tolerance.
 
 Record here, as work proceeds: the red and green transcripts, the EP-M0
 answers, the `jsonschema` tree size, the O5 tallies, and the final size of the
