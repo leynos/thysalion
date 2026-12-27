@@ -360,7 +360,7 @@ fn keeps_value(_cart_state: CartState) {}
 #### Mixed approach
 
 ```rust,no_run
-#[derive(Default, ScenarioState)]
+#[derive(Default)]
 struct ReportWorld {
     total: usize,
     last_input: Slot<String>,
@@ -554,20 +554,17 @@ slot starts empty and supports helpers such as `set`, `replace`,
 `get_or_insert_with`, `take`, and predicates `is_empty`/`is_filled`.
 
 Define a state struct whose fields are `Slot<T>` and derive [`ScenarioState`].
-The derive macro clears every slot by implementing `ScenarioState::reset` and
-it automatically adds a [`Default`] implementation that leaves all slots empty.
-**Do not** also derive or implement `Default`: Rust will report a
-duplicate-implementation error because the macro already provides it. For
-custom initialization, plan to use the future `#[scenario_state(no_default)]`
-flag (or equivalent) to opt out of the generated `Default` and supply bespoke
-logic.
+In the pinned 0.6.0-beta3 release, the macro implements `ScenarioState::reset`
+to clear each slot. Derive `Default` separately to start with empty slots. For
+a world mixing slots and ordinary fields, use a fresh fixture per scenario
+instead of deriving `ScenarioState`.
 
 ```rust,no_run
 use rstest::fixture;
 use rstest_bdd::{ScenarioState, Slot};
 use rstest_bdd_macros::{given, scenario, then, when, ScenarioState};
 
-#[derive(ScenarioState)]
+#[derive(Default, ScenarioState)]
 struct CliState {
     output: Slot<String>,
     exit_code: Slot<i32>,
@@ -578,7 +575,7 @@ fn cli_state() -> CliState {
     CliState::default()
 }
 
-#[when("I run the CLI with {word}")]
+#[when("I run the CLI with {argument}")]
 fn run_command(cli_state: &CliState, argument: String) {
     let result = format!("ran {argument}");
     cli_state.output.set(result);
@@ -2429,7 +2426,7 @@ is violated:
 - **`rstest` is first** — the leading attribute path is `rstest::rstest`, so
   fixture expansion runs before the runtime-specific test macro.
 
-Call it from a single `#[test]` in your adapter crate rather than
+Call it from a single `#[test]` in the adapter crate rather than
 re-implementing the assertions; only the expected rendered attributes are
 adapter-specific.
 
@@ -2679,23 +2676,19 @@ surface context when something goes wrong. Matching on the error value enables
 inspection of the row and column that triggered the failure:
 
 ```rust,no_run
-# use rstest_bdd::datatable::{DataTableError, Rows};
-# use rstest_bdd_macros::DataTableRow;
-#
-# #[derive(Debug, PartialEq, Eq, DataTableRow)]
-# struct UserRow {
-#     name: String,
-#     #[datatable(truthy)]
-#     active: bool,
-# }
+use rstest_bdd::datatable::DataTableError;
+
+fn location(error: &DataTableError) -> Option<(usize, usize)> {
+    match error {
+        DataTableError::CellParse { row_number, column_index, .. } =>
+            Some((*row_number, *column_index)),
+        _ => None,
+    }
+}
 ```
 
-The selection function preserves the caller-supplied order, so applications can
-pass a list of preferred locales. The helper resolves to the best available
-translation and continues to fall back to English when a requested locale is
-not shipped with the crate. Procedural macro diagnostics remain in English so
-compile-time output stays deterministic regardless of the host machine’s
-language settings.
+A parse failure in the first cell after a header gives `Some((2, 1))`. Both
+indices start at one. Errors such as a missing header have no cell location.
 
 ## Limitations and roadmap
 

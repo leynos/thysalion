@@ -95,7 +95,7 @@ Load these agent skills when their topic arises:
 - `rust-router`, then `rust-types-and-apis` for the public schema API,
   `rust-errors` for the emitter's error type, `rust-unit-testing` for `rstest`
   and `googletest` shape, and `proptest` for the properties.
-- `arch-decision-records` for ADR 007, and `arch-supply-chain` before adding
+- `arch-decision-records` for ADR 0009, and `arch-supply-chain` before adding
   the `jsonschema` dev-dependency.
 - `en-gb-oxendict-style` for prose, `commit-message` for commits, and
   `pr-creation` for the pull request.
@@ -199,13 +199,13 @@ Hard invariants. Violation requires escalation, not a workaround.
   Mitigation: EP-M0 establishes the actual behaviour of `jsonschema`. Tests and
   BDD steps assert that the error lies *at or below* a path prefix, rather than
   asserting an exact leaf. The snapshot pins the de-duplicated set of leaf
-  errors from the validator's detailed output. ADR 007 records that external
+  errors from the validator's detailed output. ADR 0009 records that external
   tools may report combinator-level errors.
 - Risk: JSON Schema's data model treats `32.0` as an integer, but `serde_json`
   refuses it for a `u32`. JSON Schema also cannot see duplicate object keys,
   which `serde` refuses. Severity: low. These cases preserve soundness, because
   the schema is weaker, not stricter. Likelihood: certain. Mitigation: record
-  both as named residual gaps in ADR 007 and in the format reference. The O5
+  both as named residual gaps in ADR 0009 and in the format reference. The O5
   mutation catalogue produces neither, by construction.
 - Risk: `jsonschema` is heavy. In the version inspected (0.37.4),
   `default-features = false` drops only `reqwest` and `tokio`. `idna` (the
@@ -256,7 +256,8 @@ Hard invariants. Violation requires escalation, not a workaround.
 - [x] (2026-09-22) Expert design review completed (six-lens panel), and its
   findings folded in (revision 2).
 - [x] (2026-12-26) Plan approved by the user before implementation.
-- [ ] EP-M0: prototype the schemars, `jsonschema`, and `rstest-bdd` mechanics
+- [x] (2026-12-27) EP-M0: prototype the schemars, `jsonschema`, and
+      `rstest-bdd` mechanics
   (throwaway).
 - [ ] EP-M1: the emitter with stamp, integer fidelity, and canonical
   rendering, plus the committed artefact.
@@ -264,9 +265,20 @@ Hard invariants. Violation requires escalation, not a workaround.
   classification and differential verification.
 - [ ] EP-M3: behavioural suite, end-to-end check, frozen-history guard, and
   Makefile and CI wiring.
-- [ ] EP-M4: documentation, ADR 007, and the roadmap marked done.
+- [ ] EP-M4: documentation, ADR 0009, and the roadmap marked done.
 
 ## Surprises & discoveries
+
+- EP-M0 (2026-12-27). All five D9 forms compiled and emitted the expected
+  bounds, array lengths and multiple. A field using `schema_with` retained the
+  parent's `additionalProperties: false`. A plain transform visited only the
+  root. `RecursiveTransform` reached definitions and both combinators.
+- The prototype's `iter_errors` reported `/payload` (oneOf) and `/optional`
+  (anyOf). Detailed evaluation added `/payload/uniform` (maximum) and
+  `/optional/major` (type), alongside parent errors from other branches.
+- The first outline failed with “parameter `scene` not found for scenario
+  outline column”. Adding `scene: String` to the indexed scenario function
+  bound both quoted examples. Both examples and the schema probe passed.
 
 - Observation: schemars 1.2.2 emits `minimum`/`maximum` for `u8`, `u16`,
   `i8`, and `i16`, but only `minimum: 0` for `u32` and no bounds at all for
@@ -316,6 +328,11 @@ Hard invariants. Violation requires escalation, not a workaround.
 
 ## Decision log
 
+- 2026-12-27. Keep traversal private and test the emitted data independently.
+  Visit nested schemas recursively, preserving boolean schemas. Give the major
+  version matching bounds alongside its constant so O4 needs no exception. Keep
+  the pinned validator after the dependency probe.
+
 - 2026-12-26. Main now assigns ADR 0007 to CV005 and 0008 to replay.
   Use the next available number in `docs/adrs/` for the schema decision.
 
@@ -336,7 +353,7 @@ Hard invariants. Violation requires escalation, not a workaround.
   - `title` = `Thysalion scene document <major>.<minor>`;
   - a `$comment` naming the generator and `make schema`;
   - the `version` property's subschema, which is the only part with teeth:
-    `major: {"type":"integer","const":M}` and
+    `major: {"type":"integer","const":M,"minimum":M,"maximum":M}` and
     `minor: {"type":"integer","minimum":0,"maximum":m}`, with both required and
     `additionalProperties: false`.
 
@@ -470,7 +487,7 @@ Hard invariants. Violation requires escalation, not a workaround.
   2026-09-22, plan author.
 - D12 — Decision: this task does not adopt the panel's strongest alternative,
   a loader-side rule registry declaring each rule's locality from which the
-  schema transform, differential oracle, and fixture classes all read. ADR 007
+  schema transform, differential oracle, and fixture classes all read. ADR 0009
   records it as the path to take if a ninth local rule appears, or if the
   attributes and `LOCAL_RULES` ever drift. Rationale: it would touch loader
   code, which the "loader is the authority" constraint rules out for this task.
@@ -636,7 +653,7 @@ soundness, because in each case the schema accepts and the loader rejects:
 - `Bounds` limits;
 - every semantic rule.
 
-The O5 catalogue produces neither of the first two, and ADR 007 lists all four.
+The O5 catalogue produces neither of the first two, and ADR 0009 lists all four.
 
 The **coverage document** is built in `crates/world/tests/support/schema.rs`.
 It is a small, hand-built `SceneDocument` of about 100 JSON nodes that loads
@@ -973,6 +990,7 @@ Feature: Published scene document schema
 
   Scenario: The schema names the document version it describes
     Given the committed scene document schema
+    When the version policy is checked against the supported and later versions
     Then its identifier names document version 1.0
     And it accepts a document declaring version 1.0
     And it rejects a document declaring version 1.1
@@ -1032,7 +1050,7 @@ Plateau: every success criterion is met and observable in CI.
 
 ### EP-M4 — Documentation and close-out
 
-- Write `docs/adr-007-published-scene-document-schema.md`, with status
+- Write `docs/adrs/adr-0009-published-scene-document-schema.md`, with status
   `Accepted`. It records:
   - D1–D5, D7, and D9, including the structural definition (D3) and its eight
     rules;
@@ -1050,7 +1068,7 @@ Plateau: every success criterion is met and observable in CI.
 - Amend [thysalion-design.md](../thysalion-design.md) §7.3 with one paragraph
   saying that the schema is published, derived, and strictly weaker than the
   loader. Amend §7.4 to say that tooling targets the schema, and that CI checks
-  both the fixtures and the schema. Reference ADR 007 from both.
+  both the fixtures and the schema. Reference ADR 0009 from both.
 - Add a "Published JSON Schema" section to
   [world-plane-architecture.md](../world-plane-architecture.md). It covers the
   file, the stamp, a table of the eight local rules, the divergences, and the
@@ -1081,7 +1099,7 @@ Plateau: every success criterion is met and observable in CI.
   editor. Add `schema`, `schema-check`, and `schema-validate` to its list of
   Makefile targets.
 - Add the `schemas/` directory and its ownership to
-  [repository-layout.md](../repository-layout.md). Add ADR 007 to
+  [repository-layout.md](../repository-layout.md). Add ADR 0009 to
   [contents.md](../contents.md).
 - Mark roadmap task 1.2.4 `[x]` in [roadmap.md](../roadmap.md).
 - Run `make fmt`, `make markdownlint`, and `make nixie`. Complete "Outcomes &
@@ -1264,7 +1282,7 @@ impl DocumentVersion {
 Every public item gets a rustdoc example (per
 [rust-doctest-dry-guide.md](../rust-doctest-dry-guide.md)). Returning
 `schemars::Schema` is acceptable, because the `JsonSchema` derives already make
-`schemars` part of the public surface. ADR 007 notes that the exact pin
+`schemars` part of the public surface. ADR 0009 notes that the exact pin
 therefore reaches consumers.
 
 There are no new runtime dependencies. `schemars`, `serde_json`, `thiserror`,
