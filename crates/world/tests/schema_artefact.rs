@@ -37,8 +37,7 @@ fn schema_dir() -> io::Result<Dir> {
 }
 
 /// Read every publication, including unexpected files.
-fn schema_files() -> io::Result<BTreeMap<String, Vec<u8>>> {
-    let dir = schema_dir()?;
+fn schema_files(dir: &Dir) -> io::Result<BTreeMap<String, Vec<u8>>> {
     dir.read_dir(".")?
         .map(|entry| {
             let name = entry?.file_name()?;
@@ -158,28 +157,22 @@ impl Audit {
     }
 }
 
+/// Read the artefact identified by the supported version.
+fn current_bytes() -> io::Result<Vec<u8>> {
+    schema_dir()?.read(schema_file_name(SUPPORTED_VERSION))
+}
+
 #[test]
 fn committed_schema_is_current() {
-    let bytes = schema_dir()
-        .expect("open schemas")
-        .read(schema_file_name(SUPPORTED_VERSION))
-        .expect("read committed schema");
-    assert_eq!(
-        bytes,
-        render_scene_document_schema()
-            .expect("render schema")
-            .as_bytes()
-    );
-    assert_that!(
-        compare_artefact(&bytes).expect("compare schema"),
-        eq(ArtefactStatus::Current)
-    );
+    let bytes = current_bytes().expect("read publication");
+    let rendered = render_scene_document_schema().expect("render schema");
+    assert_eq!(bytes, rendered.as_bytes());
+    let current = compare_artefact(&bytes).expect("compare schema");
+    assert_that!(current, eq(ArtefactStatus::Current));
     let mut stale = bytes;
     *stale.first_mut().expect("schema has bytes") ^= 1;
-    assert_that!(
-        compare_artefact(&stale).expect("compare stale schema"),
-        eq(ArtefactStatus::Stale)
-    );
+    let status = compare_artefact(&stale).expect("compare stale schema");
+    assert_that!(status, eq(ArtefactStatus::Stale));
 }
 
 #[rstest]
@@ -199,10 +192,7 @@ fn stamp_strings_follow_version(#[case] major: u16, #[case] minor: u16) {
 
 #[test]
 fn committed_schema_carries_the_stamp() {
-    let bytes = schema_dir()
-        .expect("open schemas")
-        .read(schema_file_name(SUPPORTED_VERSION))
-        .expect("read committed schema");
+    let bytes = current_bytes().expect("read publication");
     let schema: Value = serde_json::from_slice(&bytes).expect("parse committed schema");
     assert!(matches_stamp(schema, SUPPORTED_VERSION));
 }
@@ -253,30 +243,46 @@ fn integer_bounds_and_portable_keywords_are_complete() {
 
 #[test]
 fn older_schemas_are_frozen() {
-    assert!(
-        inventory_matches(schema_files().expect("read publications"), FROZEN_SCHEMAS),
-        "unexpected inventory or hash"
-    );
+    let published = schema_dir()
+        .and_then(|dir| schema_files(&dir))
+        .expect("inventory");
+    assert!(inventory_matches(published, FROZEN_SCHEMAS));
     let name = "scene-document-0.9.schema.json";
     let old = filename_version(name).expect("old version");
     let mut doc = json!({"$id":schema_id(old),"title":schema_title(old),
         "properties":{"version":old.acceptance_schema()}});
-    let original = doc.to_string().into_bytes();
-    let hash = blake3::hash(&original).to_hex();
+    let original = doc.to_string();
+    let hash = blake3::hash(original.as_bytes()).to_hex();
     let frozen = [(name, hash.as_str())];
-    let mut files = BTreeMap::from([(schema_file_name(SUPPORTED_VERSION), vec![])]);
-    assert!(!inventory_matches(files.clone(), &frozen), "missing file");
-    files.insert(name.into(), original);
-    assert!(inventory_matches(files.clone(), &frozen), "valid history");
-    assert!(!inventory_matches(files.clone(), &[]), "unlisted file");
-    assert!(
-        !inventory_matches(files.clone(), &[(name, "bad hash")]),
-        "modified hash"
-    );
     *doc.pointer_mut("/properties/version").expect("version") =
         SUPPORTED_VERSION.acceptance_schema().as_value().clone();
-    let wrong = doc.to_string().into_bytes();
-    let wrong_hash = blake3::hash(&wrong).to_hex();
-    files.insert(name.into(), wrong);
-    assert!(!inventory_matches(files, &[(name, wrong_hash.as_str())]));
+    let wrong = doc.to_string();
+    let scratch = env!("CARGO_TARGET_TMPDIR");
+    let parent = Dir::open_ambient_dir(scratch, ambient_authority()).expect("scratch");
+    let path = format!("schema-history-{}", std::process::id());
+    parent.create_dir(&path).expect("create history");
+    let dir = parent.open_dir(path).expect("open history");
+    let capture = || -> io::Result<_> {
+        dir.write(schema_file_name(SUPPORTED_VERSION), current_bytes()?)?;
+        let missing = schema_files(&dir)?;
+        let record = |bytes: &str| {
+            dir.write(name, bytes)?;
+            schema_files(&dir)
+        };
+        Ok([
+            missing,
+            record(&original)?,
+            record(&format!("{original}\n"))?,
+            record(&wrong)?,
+        ])
+    };
+    let result = capture();
+    dir.remove_open_dir_all().expect("clean history");
+    let [missing, valid, tampered, mismatched] = result.expect("capture history");
+    assert!(!inventory_matches(missing, &frozen), "missing file");
+    assert!(inventory_matches(valid.clone(), &frozen), "valid history");
+    assert!(!inventory_matches(valid, &[]), "unlisted file");
+    assert!(!inventory_matches(tampered, &frozen), "modified bytes");
+    let digest = blake3::hash(wrong.as_bytes()).to_hex();
+    assert!(!inventory_matches(mismatched, &[(name, digest.as_str())]));
 }
