@@ -483,8 +483,9 @@ comparison errors use `SchemaError`. The `schema_file_name`, `schema_id` and
 `DocumentVersion::acceptance_schema`. The loader owns semantic checks.
 
 The publisher integration check and guide tests share
-`scripts/guide_examples.py`. It reads marked examples from the users’ guide and
-passes only validated arguments to the compiled publisher in a temporary
+`scripts/guide_examples.py`. It runs under Python 3.13 or later via
+`uv run --script` with Cyclopts. It reads marked examples from the users’ guide
+and passes only validated arguments to the compiled publisher in a temporary
 directory.
 
 The `scene-schema` example takes `--write` or `--check`, a directory and
