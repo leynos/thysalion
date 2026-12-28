@@ -1291,9 +1291,107 @@ cannot reach the network locally, the byte comparison still runs in
   `cargo tree -p thysalion-world -e normal,dev`. The scratch workspace passed
   `make audit` with 18 allowed warnings, within the dependency tolerance.
 
-Record here, as work proceeds: the red and green transcripts, the EP-M0
-answers, the `jsonschema` tree size, the O5 tallies, and the final size of the
-schema.
+### Red and green test transcripts
+
+These transcripts retain the original test counts, case outcomes and result
+lines. They omit compiler progress, panic details and machine-specific paths.
+The EP-M1 red cases were temporary probes. The green suites exercise the
+published implementation.
+
+#### EP-M1 publication
+
+Red phase
+
+```plaintext
+running 3 tests
+test raw_length ... FAILED
+test missing ... FAILED
+test raw_version ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+```
+
+Green phase
+
+```plaintext
+running 2 tests
+test scene::schema::integers::tests::reports_unknown_integer_at_escaped_pointer ... ok
+test scene::document::tests::acceptance_schema_agrees_with_accepts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 8 tests
+test stamp_strings_follow_version::case_1 ... ok
+test stamp_strings_follow_version::case_2 ... ok
+test stamp_strings_follow_version::case_3 ... ok
+test stamp_strings_follow_version::case_4 ... ok
+test older_schemas_are_frozen ... ok
+test committed_schema_carries_the_stamp ... ok
+test committed_schema_is_current ... ok
+test integer_bounds_and_portable_keywords_are_complete ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 5 tests
+test canonical_examples::case_1 ... ok
+test canonical_examples::case_2 ... ok
+test canonical_examples::case_3 ... ok
+test published_order_is_observable ... ok
+test canonical_nested_objects ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+```
+
+#### EP-M1 nullable integer regression
+
+Red phase
+
+```plaintext
+running 1 test
+test scene::schema::integers::tests::nullable_integer_widths_remain_checked ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+```
+
+Green phase
+
+```plaintext
+running 1 test
+test scene::schema::integers::tests::nullable_integer_widths_remain_checked ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+```
+
+#### EP-M2 differential and fixture checks
+
+Red phase
+
+```plaintext
+running 3 tests
+test generated_documents_preserve_soundness ... FAILED
+test single_mutations_agree ... FAILED
+test oversized_palette_is_local ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.01s
+running 6 tests
+test local_rules_match_the_schema ... FAILED
+test shipped_scene_validates::index_2_1 ... ok
+test shipped_scene_validates::index_1_0 ... ok
+test shipped_scene_validates::index_3_2 ... ok
+test shipped_scene_validates::index_4_3 ... ok
+test corrupt_fixture_verdict_matches_classification ... FAILED
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+```
+
+Green phase
+
+```plaintext
+running 4 tests
+test every_schema_leaf_is_mutated ... ok
+test generated_documents_preserve_soundness ... ok
+test single_mutations_agree ... ok
+test oversized_palette_is_local ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.56s
+running 6 tests
+test local_rules_match_the_schema ... ok
+test shipped_scene_validates::index_4_3 ... ok
+test shipped_scene_validates::index_1_0 ... ok
+test shipped_scene_validates::index_3_2 ... ok
+test shipped_scene_validates::index_2_1 ... ok
+test corrupt_fixture_verdict_matches_classification ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+```
 
 ## Interfaces and dependencies
 
