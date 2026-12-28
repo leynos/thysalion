@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: APPROVED
+Status: COMPLETE
 
 ## Purpose / big picture
 
@@ -269,8 +269,8 @@ Hard invariants. Violation requires escalation, not a workaround.
   Makefile and CI wiring.
 - [x] EP-M4 documentation checkpoint (2026-12-28). ADR 0009 and guides
   document the published contract. `make all`, `make typecheck` and
-  `make audit` passed. Hosted fixture checks remain queued on `0fb3f59`.
-- [ ] EP-M4: documentation, ADR 0009, and the roadmap marked done.
+  `make audit` passed. Hosted fixture checks passed on `0fb3f59`.
+- [x] (2026-12-28) EP-M4: documentation, ADR 0009, and the roadmap marked done.
 
 ## Surprises & discoveries
 
@@ -522,7 +522,16 @@ Hard invariants. Violation requires escalation, not a workaround.
 
 ## Outcomes & retrospective
 
-Not yet started.
+The versioned schema now lets editors validate JSON scenes offline. All four
+shipped scenes passed both validators. The differential sweep found no
+unexpected disagreements in 1,822 mutations. Its negative control caught a
+weakened rule. Review exposed a nullable integer case that the original width
+transform missed. Regression tests now cover it and preserve the reader’s
+acceptance of omitted optional fields.
+
+The loader remains authoritative for semantic checks. ADR 0009 records the
+remaining gaps and the triggers for revisiting the design. The first version
+bump will exercise the frozen-file policy against a historical file.
 
 ## Context and orientation
 
@@ -1246,7 +1255,8 @@ cannot reach the network locally, the byte comparison still runs in
   behavioural examples and seven fixture tests passed. The version outline
   exercises 1.0, 1.1 and 2.0 separately. The reviewed snapshot records 19
   structural failures, retaining the deepest instance paths and distinguishing
-  a root pointer from invalid JSON. Hosted confirmation is pending.
+  a root pointer from invalid JSON. Both fixture steps passed in
+  [the draft PR build](https://github.com/leynos/thysalion/actions/runs/52232332546/job/161522877771).
 
 - EP-M2 red. The unstamped local bounds let through chunk size 16 and
   dimension 33. Six corrupt scenes passed incorrectly. The seventh predicted
