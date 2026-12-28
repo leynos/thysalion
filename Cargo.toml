@@ -58,6 +58,12 @@ tracing = "0.1"
 blake3 = "1"
 rstest = "0.26"
 proptest = "1"
+# Matcher diagnostics for schema tables.
+googletest = "0.14"
+# Keep validator error paths stable across snapshot runs.
+jsonschema = { version = "=0.57.0", default-features = false }
+# Keep byte-for-byte schema differences readable.
+pretty_assertions = "1.4"
 trybuild = "1"
 insta = "1"
 # `with-serde` is required for `rmpv::Value` to implement `Deserialize`; the

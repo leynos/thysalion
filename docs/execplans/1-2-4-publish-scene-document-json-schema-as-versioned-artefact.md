@@ -259,7 +259,8 @@ Hard invariants. Violation requires escalation, not a workaround.
 - [x] (2026-12-27) EP-M0: prototype the schemars, `jsonschema`, and
       `rstest-bdd` mechanics
   (throwaway).
-- [ ] EP-M1: the emitter with stamp, integer fidelity, and canonical
+- [x] (2026-12-27) EP-M1: the emitter with stamp, integer fidelity, and
+      canonical
   rendering, plus the committed artefact.
 - [ ] EP-M2: local-rule annotations, new structural fixtures, and
   classification and differential verification.
@@ -1216,6 +1217,17 @@ cannot reach the network locally, the byte comparison still runs in
 `cargo test`, and `make schema-validate` can be retried later.
 
 ## Artefacts and notes
+
+- EP-M1 red. The three temporary controls failed as expected. Reading the
+  committed schema returned `NotFound`. The unmodified version derive accepted
+  2.0 for a 1.0 reader. The raw run length carried `uint32` and minimum zero
+  with no maximum.
+- EP-M1 green. The two library tests, eight artefact cases and five canonical
+  cases passed. The first rendering was 23,289 bytes. A second write in a fresh
+  directory was identical. Missing and stale files returned 1, an invalid
+  directory returned 2 and a version mismatch returned 64. `make schema-check`
+  reported a current file and two successful independent validations.
+  `mbake validate Makefile` passed.
 
 - 2026-12-27. Rebased onto `37a15c9`. The shared spelling dictionary
   accepts the Tokio example without the old local exception. The baseline

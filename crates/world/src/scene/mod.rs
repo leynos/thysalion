@@ -31,6 +31,7 @@ pub mod document;
 pub mod entities;
 pub mod knowledge;
 pub mod palette;
+pub mod schema;
 pub mod validation;
 
 pub use aggregate::{Scene, SceneContentHash};

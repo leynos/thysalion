@@ -259,6 +259,22 @@ busiest plausible fixture at 2.33 MiB pretty-printed against a 1 MiB tolerance
 and 0.74 MiB compact, and the authoring sources — not the emitted JSON — are
 the review surface.
 
+## Published JSON Schema
+
+The world crate owns `scene::schema`. Editors can read the generated
+[scene schema](../schemas/scene-document-1.0.schema.json) without linking the
+engine. The public builder `scene_document_schema` derives the JSON structure
+from `SceneDocument`. The version field delegates to
+`DocumentVersion::acceptance_schema`, beside the reader policy. The stamp
+helpers supply the versioned filename, identifier and title to the builder and
+the example command.
+
+Only the generator uses the private integer transform. It intersects local
+constraints with Rust ranges and rejects unknown widths before publication. The
+canonical renderer sorts a fresh JSON tree, including objects inside arrays.
+Both the writer and `compare_artefact` use the same rendered bytes. The loader
+never consults this derived file.
+
 ## Version history
 
 Minecraft's 1.15-to-1.16 change to palette index packing broke every

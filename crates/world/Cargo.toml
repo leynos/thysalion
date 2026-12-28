@@ -23,6 +23,10 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+# Schema matchers, the pinned offline validator and artefact diffs.
+googletest = { workspace = true }
+jsonschema = { workspace = true }
+pretty_assertions = { workspace = true }
 insta = { workspace = true }
 proptest = { workspace = true }
 rmpv = { workspace = true }
