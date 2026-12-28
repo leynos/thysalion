@@ -67,9 +67,31 @@ fn corrupt_fixture_verdict_matches_classification() {
     assert_eq!(files, actual, "fixture manifest");
 }
 
+/// Include type widths and arities so an extra restriction anywhere is visible.
+fn numeric_constraints(root: &Value) -> std::collections::BTreeMap<String, Value> {
+    let mut sites = Vec::new();
+    schema::sites(root, "", &mut sites);
+    sites
+        .into_iter()
+        .filter(|(_, node)| node.is_number())
+        .map(|(path, node)| (path, node.clone()))
+        .collect()
+}
+
 #[test]
 fn local_rules_match_the_schema() {
     let schema = scene_document_schema().expect("schema");
+    let bounds: std::collections::BTreeMap<String, Value> =
+        serde_json::from_str(include_str!("fixtures/schema-bounds.json"))
+            .expect("reviewed wire and local bounds");
+    assert_eq!(numeric_constraints(schema.as_value()), bounds);
+    let mut extra = schema.as_value().clone();
+    extra
+        .pointer_mut("/$defs/VoxelRunDocument/properties/length")
+        .and_then(Value::as_object_mut)
+        .expect("run length")
+        .insert("multipleOf".into(), Value::from(2));
+    assert_ne!(numeric_constraints(&extra), bounds);
     let expected = [
         u64::from(thysalion_world::scene::document::SUPPORTED_VERSION.major),
         u64::from(DESIGN_CHUNK_SIZE),

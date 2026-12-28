@@ -41,24 +41,6 @@ pub fn coverage() -> Option<Value> {
     serde_json::to_value(scene).ok()
 }
 
-/// Visit compound nodes as well as leaves so tag and key edits remain isolated.
-pub fn sites<'a>(node: &'a Value, path: &str, out: &mut Vec<(String, &'a Value)>) {
-    out.push((path.to_owned(), node));
-    match node {
-        Value::Array(values) => {
-            for (i, item) in values.iter().enumerate() {
-                sites(item, &format!("{path}/{i}"), out);
-            }
-        }
-        Value::Object(map) => {
-            for (key, item) in map {
-                sites(item, &format!("{path}/{key}"), out);
-            }
-        }
-        _ => {}
-    }
-}
-
 /// All keys here are fixed identifiers in the coverage document.
 fn object_edits(map: &serde_json::Map<String, Value>, out: &mut Vec<Value>) {
     for key in map.keys() {
@@ -86,29 +68,15 @@ pub fn replacements(node: &Value) -> Vec<Value> {
     ];
     match node {
         Value::Number(_) => out.extend(
-            [
-                -2_147_483_649_i64,
-                -2_147_483_648,
-                -1,
-                1,
-                2,
-                14,
-                15,
-                16,
-                31,
-                32,
-                33,
-                255,
-                256,
-                65_535,
-                65_536,
-                2_147_483_647,
-                2_147_483_648,
-                4_294_967_295,
-                4_294_967_296,
-            ]
-            .into_iter()
-            .map(Value::from),
+            [-2_147_483_649_i64, -2_147_483_648, -1, 1, 2]
+                .into_iter()
+                .chain(14..=16)
+                .chain(31..=33)
+                .chain(255..=256)
+                .chain(65_535..=65_536)
+                .chain(2_147_483_647..=2_147_483_648)
+                .chain(4_294_967_295..=4_294_967_296)
+                .map(Value::from),
         ),
         Value::Object(map) => object_edits(map, &mut out),
         Value::Array(values) if values.len() == 3 => {

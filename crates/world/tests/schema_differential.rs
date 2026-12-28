@@ -90,7 +90,7 @@ fn single_mutations_agree() {
     let validator = schema::validator().expect("schema");
     let control = raw_validator().expect("unannotated control");
     let mut sites = Vec::new();
-    mutations::sites(&document, "", &mut sites);
+    schema::sites(&document, "", &mut sites);
     let mut totals = std::collections::BTreeMap::new();
     let mut differences = Vec::new();
     let mut control_failed = false;
@@ -181,7 +181,7 @@ fn every_schema_leaf_is_mutated() {
     mutations::leaves(schema.as_value(), schema.as_value(), "", &mut expected);
     let doc = mutations::coverage().expect("coverage");
     let mut sites = Vec::new();
-    mutations::sites(&doc, "", &mut sites);
+    schema::sites(&doc, "", &mut sites);
     let mut observed = std::collections::BTreeSet::new();
     for (path, value) in sites {
         if value.is_object() || value.is_array() {

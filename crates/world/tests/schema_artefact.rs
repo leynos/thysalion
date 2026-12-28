@@ -66,13 +66,15 @@ fn inventory_matches(mut files: BTreeMap<String, Vec<u8>>, frozen: &[(&str, &str
         return false;
     }
     for &(name, hash) in frozen {
-        let Some(version) = filename_version(name) else {
+        let Some(version) = filename_version(name).filter(|v| *v < SUPPORTED_VERSION) else {
             return false;
         };
         let Some(bytes) = files.remove(name) else {
             return false;
         };
-        if version >= SUPPORTED_VERSION || blake3::hash(&bytes).to_hex().as_str() != hash {
+        if !serde_json::from_slice(&bytes).is_ok_and(|doc| matches_stamp(doc, version))
+            || blake3::hash(&bytes).to_hex().as_str() != hash
+        {
             return false;
         }
     }
@@ -210,23 +212,20 @@ fn committed_schema_carries_the_stamp() {
         .read(schema_file_name(SUPPORTED_VERSION))
         .expect("read committed schema");
     let schema: Value = serde_json::from_slice(&bytes).expect("parse committed schema");
-    assert_eq!(
-        schema.get("$id"),
-        Some(&json!(schema_id(SUPPORTED_VERSION)))
-    );
-    assert_eq!(
-        schema.get("title"),
-        Some(&json!(schema_title(SUPPORTED_VERSION)))
-    );
-    let mut stamp = schema
-        .pointer("/properties/version")
-        .expect("version stamp")
-        .clone();
-    stamp
-        .as_object_mut()
-        .expect("version object")
-        .remove("description");
-    assert_eq!(&stamp, SUPPORTED_VERSION.acceptance_schema().as_value());
+    assert!(matches_stamp(schema, SUPPORTED_VERSION));
+}
+
+fn matches_stamp(mut schema: Value, version: DocumentVersion) -> bool {
+    let Some(stamp) = schema
+        .pointer_mut("/properties/version")
+        .and_then(Value::as_object_mut)
+    else {
+        return false;
+    };
+    stamp.remove("description");
+    schema.get("$id") == Some(&json!(schema_id(version)))
+        && schema.get("title") == Some(&json!(schema_title(version)))
+        && schema.pointer("/properties/version") == Some(version.acceptance_schema().as_value())
 }
 
 #[test]
@@ -267,13 +266,25 @@ fn older_schemas_are_frozen() {
         "unexpected inventory or hash"
     );
     let name = "scene-document-0.9.schema.json";
-    let hash = blake3::hash(b"original").to_hex();
+    let old = filename_version(name).expect("old version");
+    let mut doc = json!({"$id":schema_id(old),"title":schema_title(old),
+        "properties":{"version":old.acceptance_schema()}});
+    let original = doc.to_string().into_bytes();
+    let hash = blake3::hash(&original).to_hex();
     let frozen = [(name, hash.as_str())];
     let mut files = BTreeMap::from([(schema_file_name(SUPPORTED_VERSION), vec![])]);
     assert!(!inventory_matches(files.clone(), &frozen), "missing file");
-    files.insert(name.into(), b"original".to_vec());
+    files.insert(name.into(), original);
     assert!(inventory_matches(files.clone(), &frozen), "valid history");
     assert!(!inventory_matches(files.clone(), &[]), "unlisted file");
-    files.insert(name.into(), b"tampered".to_vec());
-    assert!(!inventory_matches(files, &frozen), "modified file");
+    assert!(
+        !inventory_matches(files.clone(), &[(name, "bad hash")]),
+        "modified hash"
+    );
+    *doc.pointer_mut("/properties/version").expect("version") =
+        SUPPORTED_VERSION.acceptance_schema().as_value().clone();
+    let wrong = doc.to_string().into_bytes();
+    let wrong_hash = blake3::hash(&wrong).to_hex();
+    files.insert(name.into(), wrong);
+    assert!(!inventory_matches(files, &[(name, wrong_hash.as_str())]));
 }
