@@ -5,7 +5,7 @@ mod classes;
 #[path = "support/schema.rs"]
 mod schema;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use cap_std::{ambient_authority, fs_utf8::Dir};
 use rstest::rstest;
@@ -68,12 +68,17 @@ fn corrupt_fixture_verdict_matches_classification() {
 }
 
 /// Include type widths and arities so an extra restriction anywhere is visible.
-fn numeric_constraints(root: &Value) -> std::collections::BTreeMap<String, Value> {
+fn schema_constraints(root: &Value) -> BTreeMap<String, Value> {
     let mut sites = Vec::new();
     schema::sites(root, "", &mut sites);
     sites
         .into_iter()
-        .filter(|(_, node)| node.is_number())
+        .filter(|(path, _)| !path.ends_with("/description"))
+        .filter(|(_, node)| match node {
+            Value::Object(map) => map.is_empty(),
+            Value::Array(items) => items.is_empty(),
+            _ => true,
+        })
         .map(|(path, node)| (path, node.clone()))
         .collect()
 }
@@ -81,17 +86,22 @@ fn numeric_constraints(root: &Value) -> std::collections::BTreeMap<String, Value
 #[test]
 fn local_rules_match_the_schema() {
     let schema = scene_document_schema().expect("schema");
-    let bounds: std::collections::BTreeMap<String, Value> =
-        serde_json::from_str(include_str!("fixtures/schema-bounds.json"))
-            .expect("reviewed wire and local bounds");
-    assert_eq!(numeric_constraints(schema.as_value()), bounds);
-    let mut extra = schema.as_value().clone();
-    extra
-        .pointer_mut("/$defs/VoxelRunDocument/properties/length")
-        .and_then(Value::as_object_mut)
-        .expect("run length")
-        .insert("multipleOf".into(), Value::from(2));
-    assert_ne!(numeric_constraints(&extra), bounds);
+    let constraints: BTreeMap<_, _> =
+        serde_json::from_str(include_str!("fixtures/schema-constraints.json"))
+            .expect("reviewed wire and local constraints");
+    assert_eq!(schema_constraints(schema.as_value()), constraints);
+    for (path, key, value) in [
+        ("/properties/chunk_size", "multipleOf", Value::from(3)),
+        ("/properties/name", "const", Value::from("restricted")),
+    ] {
+        let mut extra = schema.as_value().clone();
+        extra
+            .pointer_mut(path)
+            .and_then(Value::as_object_mut)
+            .expect("constraint target")
+            .insert(key.into(), value);
+        assert_ne!(schema_constraints(&extra), constraints, "{path}/{key}");
+    }
     let expected = [
         u64::from(thysalion_world::scene::document::SUPPORTED_VERSION.major),
         u64::from(DESIGN_CHUNK_SIZE),
@@ -113,7 +123,7 @@ fn structural_rejections_snapshot() {
     let dir = Dir::open_ambient_dir("tests/fixtures/corrupt", ambient_authority())
         .expect("corrupt directory");
     let validator = schema::validator().expect("validator");
-    let mut summary = std::collections::BTreeMap::new();
+    let mut summary = BTreeMap::new();
     for &(name, code) in classes::CLASSES {
         if !schema::structural(code) {
             continue;
