@@ -270,6 +270,13 @@ Hard invariants. Violation requires escalation, not a workaround.
 
 ## Surprises & discoveries
 
+- EP-M1 review. A generated nullable unsigned integer admitted 4,294,967,296
+  because its type was an array. The transform and independent audit now
+  recognize integer alternatives. The canonical test also checks semantic
+  equality. No current field has a nullable integer type.
+- Requiring all five optional string keys would change the loader contract.
+  Preserve missing and null as equivalent and document the existing rule.
+
 - EP-M0 (2026-12-27). All five D9 forms compiled and emitted the expected
   bounds, array lengths and multiple. A field using `schema_with` retained the
   parent's `additionalProperties: false`. A plain transform visited only the

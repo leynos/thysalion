@@ -137,10 +137,10 @@ fixture path as a validation failure.
 
 ## The scene format reference
 
-Every field is mandatory. The document has no defaults of its own: an omitted
-field in a document is ambiguous between "the author meant the default" and "a
-tool dropped it". Authoring defaults live in the generator, where the only
-reader is the generator itself.
+Writers emit every field. The reader accepts either an absent key or `null` for
+five optional strings. These are `concept` on a palette entry, `extends` and
+`concept` on a prototype, and `prototype` and `concept` on a spawn. All other
+fields are required. Authoring defaults live in the generator.
 
 ### Top level
 

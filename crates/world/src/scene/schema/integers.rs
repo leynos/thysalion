@@ -18,13 +18,21 @@ fn range(format: &str) -> Option<(i64, i64)> {
     }
 }
 
+/// Nullable fields retain the numeric format on a union with null.
+fn includes_integer(kind: &Value) -> bool {
+    kind == "integer"
+        || kind
+            .as_array()
+            .is_some_and(|types| types.iter().any(|t| t == "integer"))
+}
+
 /// Preserve tighter field rules. Leave unknown integer formats in place until
 /// the complete schema is available to report their JSON Pointer.
 pub(super) fn constrain(schema: &mut Schema) {
     let Some(format) = schema.get("format").and_then(Value::as_str) else {
         return;
     };
-    if schema.get("type").and_then(Value::as_str) == Some("integer") {
+    if schema.get("type").is_some_and(includes_integer) {
         let Some((low, high)) = range(format) else {
             return;
         };
@@ -67,6 +75,22 @@ mod tests {
     use schemars::transform::{RecursiveTransform, Transform as _};
 
     use super::*;
+
+    #[test]
+    fn nullable_integer_widths_remain_checked() {
+        let mut narrow = schemars::schema_for!(Option<u32>);
+        RecursiveTransform(constrain).transform(&mut narrow);
+        let validator = jsonschema::validator_for(narrow.as_value()).expect("valid schema");
+        assert!(validator.is_valid(&Value::Null), "nullable field");
+        assert!(validator.is_valid(&u32::MAX.into()), "inclusive bound");
+        assert!(
+            !validator.is_valid(&(u64::from(u32::MAX) + 1).into()),
+            "overflow"
+        );
+        let mut wide = schemars::schema_for!(Option<u64>);
+        RecursiveTransform(constrain).transform(&mut wide);
+        assert!(check(wide.as_value(), "").is_err(), "unsupported width");
+    }
 
     #[test]
     fn reports_unknown_integer_at_escaped_pointer() {

@@ -69,14 +69,14 @@ fn run(write: bool, path: &Utf8Path) -> io::Result<process::ExitCode> {
         Err(error) => return Err(error),
     };
     match schema::compare_artefact(&committed) {
-        Ok(ArtefactStatus::Current) => match writeln!(
-            io::stdout().lock(),
-            "scene-schema: {} is current",
-            path.join(&name)
-        ) {
-            Ok(()) => Ok(process::ExitCode::SUCCESS),
-            Err(error) => status(format!("cannot write status: {error}"), 2),
-        },
+        Ok(ArtefactStatus::Current) => {
+            writeln!(
+                io::stdout().lock(),
+                "scene-schema: {} is current",
+                path.join(&name)
+            )?;
+            Ok(process::ExitCode::SUCCESS)
+        }
         Ok(ArtefactStatus::Stale) => status(format!("{name} is stale"), 1),
         Err(error) => Err(io::Error::other(error)),
         _ => status("unsupported schema status", 2),

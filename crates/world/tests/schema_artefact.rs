@@ -90,16 +90,24 @@ struct Audit {
     issues: Vec<String>,
 }
 
+/// Look for integer alternatives as well as an integer-only field.
+fn integer_type(kind: &Value) -> bool {
+    kind == "integer"
+        || kind
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|t| t == "integer")
+}
+
 impl Audit {
     /// Traverse definitions once and check that all references resolve locally.
     fn visit(&mut self, root: &Value, node: &Value) {
-        if let Some(items) = node.as_array() {
-            for item in items {
-                self.visit(root, item);
-            }
+        for item in node.as_array().into_iter().flatten() {
+            self.visit(root, item);
         }
         let Some(map) = node.as_object() else { return };
-        if node.get("type").and_then(Value::as_str) == Some("integer") {
+        if node.get("type").is_some_and(integer_type) {
             self.integer(node);
         }
         for (key, child) in map {

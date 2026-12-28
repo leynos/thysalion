@@ -40,11 +40,9 @@ fn check_rendering(value: &Value) -> proptest::test_runner::TestCaseResult {
     let text = render_canonical(value)?;
     prop_assert!(text.ends_with("}\n"), "expected exactly one final newline");
     prop_assert!(sorted_objects(&text).is_some(), "descending keys in {text}");
-    prop_assert_eq!(
-        &text,
-        &render_canonical(&serde_json::from_str(&text)?)?,
-        "round-trip bytes"
-    );
+    let parsed: Value = serde_json::from_str(&text)?;
+    prop_assert_eq!(&parsed, value, "preserve all properties and values");
+    prop_assert_eq!(&text, &render_canonical(&parsed)?, "round-trip bytes");
     Ok(())
 }
 
