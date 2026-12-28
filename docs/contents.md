@@ -31,7 +31,7 @@ documentation set.
   records the versioned replay session envelope, its uninhabited payload, the
   same-build byte-identity promise, and the deferrals of raw input capture and
   columnar storage.
-- [ADR 009: published scene document schema](adrs/adr-0009-published-scene-document-schema.md)
+- [ADR 009: scene schema](adrs/adr-0009-published-scene-document-schema.md)
   records how the world crate derives and freezes the JSON Schema for each
   scene document version.
 - [World plane architecture](world-plane-architecture.md) documents the
