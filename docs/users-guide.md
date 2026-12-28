@@ -43,6 +43,9 @@ workflow.
 
 - `make demo` runs a capability demonstration binary (`DEMO=empty` by
   default, so `make demo DEMO=empty` and `make demo` are equivalent).
+- `make schema` regenerates the current scene schema.
+- `make schema-check` compares the committed bytes with fresh output.
+- `make schema-validate` checks all shipped scene documents without Cargo.
 - `make scenes` compiles the fixture scenes under `assets/scenes/src/` into
   the committed `assets/scenes/*.scene.json` documents; most contributors will
   not need to run it directly.
@@ -76,6 +79,32 @@ The binding table is defined once in the harness source
 `thysalion_harness::input::SCREENSHOT_KEY` for `F12`, which is kept separate
 because screenshots trigger on key release); if this list ever disagrees with
 the code, the code wins and this guide needs updating.
+
+## Validating a scene without the engine
+
+From the repository root, check a JSON scene with
+[check-jsonschema](https://check-jsonschema.readthedocs.io/).
+
+```sh
+uvx --from check-jsonschema==0.38.0 check-jsonschema \
+  --schemafile schemas/scene-document-1.0.schema.json \
+  assets/scenes/keep-interior.scene.json
+```
+
+For inline diagnostics, add this association to your VS Code workspace
+settings. It leaves the scene document unchanged.
+
+```json
+{
+  "json.schemas": [{
+    "fileMatch": ["*.scene.json"],
+    "url": "./schemas/scene-document-1.0.schema.json"
+  }]
+}
+```
+
+The schema covers JSON only. It can catch a misaligned dimension, but a
+reference to a missing palette entry still needs the engine check below.
 
 ## Checking a scene
 

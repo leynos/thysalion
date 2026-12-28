@@ -469,6 +469,43 @@ actually holds, so the two cannot drift:
 #..#
 ```
 
+### Regenerating the schema
+
+Run `make schema` after changing the scene document. Review the diff as a
+change to what editors accept, including required fields, ranges and version
+compatibility. Never patch the generated file by hand. Run `make schema-check`
+to compare bytes and `make schema-validate` to check the four shipped scenes
+with an independent validator.
+
+To add a corrupt fixture, copy a valid small scene into the corrupt fixture
+directory and introduce one fault. Register its expected loader diagnostic in
+`crates/world/tests/support/corrupt_classes.rs`. Check the loader report and
+the structural path snapshot against the intended fault before accepting
+changes. Use `googletest` for matchers, `pretty_assertions` for readable
+equality diffs and `insta` for stable diagnostic contracts.
+
+### Bumping `schemars` or `jsonschema`
+
+Update the exact pin and lockfile, then run `make schema` and `make test`.
+Confirm the O5 differential sweep still classifies 1,822 edits as 354 accepted,
+1,187 malformed, 91 local failures and 190 semantic failures. Investigate any
+shift before accepting snapshot changes. Check the generated diff and run both
+schema checks above.
+
+### Bumping the document version
+
+1. For a minor bump, add the field with `#[serde(default)]`.
+2. Bump `SUPPORTED_VERSION` in the world document module.
+3. Update `DOCUMENT_VERSION` in `scripts/build_fixture_scenes.py` and run
+   `make scenes`.
+4. Update `SCENE_SCHEMA_VERSION` in the Makefile.
+5. Run `make schema` to write the new version's file.
+6. Add the previous file's BLAKE3 hash to `FROZEN_SCHEMAS` in
+   `crates/world/tests/schema_artefact.rs`.
+7. Record the change in Table 6 of the
+   [world architecture](world-plane-architecture.md#version-history).
+8. Review and deliberately refresh the golden bytes, then run `make all`.
+
 ### Regenerating fixtures
 
 `make scenes` compiles the sources into `assets/scenes/`. `make scenes-check`

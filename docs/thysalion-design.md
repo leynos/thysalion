@@ -597,6 +597,10 @@ anything sizes an allocation from the claim. The field-by-field reference, the
 diagnostic vocabulary, and the version-history table are in
 [world-plane-architecture.md](world-plane-architecture.md).
 
+The published JSON Schema derives from `SceneDocument` and is strictly weaker
+than the loader. It checks structure, while the loader also checks references
+and policy. See [ADR 009](adrs/adr-0009-published-scene-document-schema.md).
+
 ### 7.4. Authoring pipeline
 
 Scenes are authored in a Tiled-based workflow (layered isometric editing, as
@@ -614,6 +618,10 @@ compiled to the JSON encoding by `scripts/build_fixture_scenes.py`. The
 compiled documents are committed, so a contributor without a Python toolchain
 can still build, test, and run the demonstrations; a continuous-integration
 check regenerates and compares them byte for byte.
+
+Authoring tools target the versioned schema. Continuous integration (CI) checks
+fixture regeneration, schema freshness and fixture conformance as described in
+[ADR 009](adrs/adr-0009-published-scene-document-schema.md).
 
 ## 8. Rendering plane
 

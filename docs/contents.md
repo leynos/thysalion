@@ -28,6 +28,7 @@ documentation set.
   records the move from a local copy of the CV-005 contract to the pinned
   shared check.
 - [ADR 008: the replay record format](adrs/adr-0008-replay-record-format.md)
+- [ADR 009: published scene document schema](adrs/adr-0009-published-scene-document-schema.md)
   records the versioned replay session envelope, its uninhabited payload, the
   same-build byte-identity promise, and the deferrals of raw input capture and
   columnar storage.

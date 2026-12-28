@@ -267,6 +267,9 @@ Hard invariants. Violation requires escalation, not a workaround.
 - [x] (2026-12-28) EP-M3: behavioural suite, end-to-end check, frozen-history
       guard, and
   Makefile and CI wiring.
+- [x] EP-M4 documentation checkpoint (2026-12-28). ADR 0009 and guides
+  document the published contract. `make all`, `make typecheck` and
+  `make audit` passed. Hosted fixture checks remain queued on `0fb3f59`.
 - [ ] EP-M4: documentation, ADR 0009, and the roadmap marked done.
 
 ## Surprises & discoveries

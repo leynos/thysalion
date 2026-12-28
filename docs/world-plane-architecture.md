@@ -275,7 +275,30 @@ canonical renderer sorts a fresh JSON tree, including objects inside arrays.
 Both the writer and `compare_artefact` use the same rendered bytes. The loader
 never consults this derived file.
 
+The public module `thysalion_world::scene::schema` stamps the JSON encoding
+with a versioned `$id`, a title, a regeneration comment and the enforced
+`version` range. The eight local rules below use the reader's constants.
+
+| Loader rule                           | Schema constraint                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `scene.version.unsupported`           | Require the supported major and a minor from zero through the supported minor. |
+| `scene.chunk-size.not-design`         | Require `DESIGN_CHUNK_SIZE`.                                                   |
+| `scene.dimensions.zero`               | Each axis is positive.                                                         |
+| `scene.dimensions.unaligned`          | Each axis is a multiple of `DESIGN_CHUNK_SIZE`.                                |
+| `scene.palette.empty`                 | Require at least one entry.                                                    |
+| `scene.palette.too-large`             | Allow at most `MAX_PALETTE_ENTRIES`.                                           |
+| `scene.palette.emission-out-of-range` | Cap intensity at `LightEmission::MAX_INTENSITY`.                               |
+| `scene.voxels.zero-length-run`        | Require a run length of at least one.                                          |
+
+A validator can accept integral floats such as `32.0` or lose duplicate keys
+during parsing. Only the loader checks injected `Bounds` and semantic rules
+such as namespace resolution, palette references and total volume. A failed
+union can point to the enclosing object. See
+[ADR 009](adrs/adr-0009-published-scene-document-schema.md).
+
 ## Version history
+
+Each document version adds a new schema file and freezes the previous bytes.
 
 Minecraft's 1.15-to-1.16 change to palette index packing broke every
 third-party tool, precisely because the change was invisible in the data and
