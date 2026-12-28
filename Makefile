@@ -113,6 +113,7 @@ all: ## Perform a comprehensive check of code, sequentially
 	+$(MAKE) spelling
 	+$(MAKE) scripts-test
 	+$(MAKE) scenes-check
+	+$(MAKE) schema-check
 
 clean: ## Remove build artifacts
 	$(CARGO) clean

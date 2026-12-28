@@ -44,5 +44,10 @@ name = "loading"
 path = "tests/loading/main.rs"
 harness = true
 
+[[test]]
+name = "schema"
+path = "tests/schema/main.rs"
+harness = true
+
 [lints]
 workspace = true

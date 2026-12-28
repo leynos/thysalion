@@ -85,3 +85,37 @@ fn local_rules_match_the_schema() {
         assert_eq!(node.get(key).and_then(Value::as_u64), Some(limit), "{code}");
     }
 }
+
+#[test]
+fn structural_rejections_snapshot() {
+    let dir = Dir::open_ambient_dir("tests/fixtures/corrupt", ambient_authority())
+        .expect("corrupt directory");
+    let validator = schema::validator().expect("validator");
+    let mut summary = std::collections::BTreeMap::new();
+    for &(name, code) in classes::CLASSES {
+        if !schema::structural(code) {
+            continue;
+        }
+        let bytes = dir
+            .read(format!("{name}.scene.json"))
+            .expect("read fixture");
+        let Ok(value) = serde_json::from_slice(&bytes) else {
+            assert_eq!(name, "truncated-json", "only syntax error");
+            summary.insert(name, vec!["<unparseable>".to_owned()]);
+            continue;
+        };
+        let paths = validator
+            .evaluate(&value)
+            .iter_errors()
+            .map(|e| e.instance_location.to_string())
+            .collect::<BTreeSet<_>>();
+        let leaves = paths
+            .iter()
+            .filter(|p| !paths.iter().any(|q| q.starts_with(&format!("{p}/"))))
+            .cloned()
+            .collect::<Vec<_>>();
+        assert!(!leaves.is_empty(), "no failure at {name}");
+        summary.insert(name, leaves);
+    }
+    insta::assert_snapshot!(serde_json::to_string_pretty(&summary).expect("serialize paths"));
+}

@@ -76,6 +76,10 @@ jobs:
         env:
           REQUIRE_MARKDOWNLINT_CLI: 'true'
         run: make scripts-test
+      - name: Verify fixture scenes are current
+        run: make scenes-check
+      - name: Validate fixture scenes against the published schema
+        run: make schema-validate
       - name: Install test runner
         env:
           GITHUB_TOKEN: ${{ github.token }}

@@ -264,7 +264,8 @@ Hard invariants. Violation requires escalation, not a workaround.
   rendering, plus the committed artefact.
 - [x] (2026-12-28) EP-M2: local-rule annotations, new structural fixtures, and
   classification and differential verification.
-- [ ] EP-M3: behavioural suite, end-to-end check, frozen-history guard, and
+- [x] (2026-12-28) EP-M3: behavioural suite, end-to-end check, frozen-history
+      guard, and
   Makefile and CI wiring.
 - [ ] EP-M4: documentation, ADR 0009, and the roadmap marked done.
 
@@ -1237,6 +1238,12 @@ cannot reach the network locally, the byte comparison still runs in
 `cargo test`, and `make schema-validate` can be retried later.
 
 ## Artefacts and notes
+
+- EP-M3. All four scene sources were current before CI wiring. Eleven
+  behavioural examples and seven fixture tests passed. The version outline
+  exercises 1.0, 1.1 and 2.0 separately. The reviewed snapshot records 19
+  structural failures, retaining the deepest instance paths and distinguishing
+  a root pointer from invalid JSON. Hosted confirmation is pending.
 
 - EP-M2 red. The unstamped local bounds let through chunk size 16 and
   dimension 33. Six corrupt scenes passed incorrectly. The seventh predicted
