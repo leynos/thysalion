@@ -140,6 +140,21 @@ fn generated_documents_preserve_soundness() {
         .run(
             &(strategy::scene_document(), any::<bool>()),
             |(mut doc, bias)| {
+                // The wire generator's graph lacks a namespace. Exercise the
+                // same generated name and lighting on a valid scene as well.
+                let mut valid = support::minimal_document();
+                valid.name = doc.name.clone();
+                valid.lighting = doc.lighting.clone();
+                let bytes = serde_json::to_vec(&valid)?;
+                prop_assert_eq!(
+                    classify(&loader, &bytes),
+                    Verdict::Accepted,
+                    "loadable control"
+                );
+                prop_assert!(
+                    validator.is_valid(&serde_json::from_slice(&bytes)?),
+                    "false rejection"
+                );
                 if bias {
                     doc.chunk_size = 16;
                 }

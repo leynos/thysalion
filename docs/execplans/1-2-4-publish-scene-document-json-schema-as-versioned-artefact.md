@@ -270,6 +270,11 @@ Hard invariants. Violation requires escalation, not a workaround.
 
 ## Surprises & discoveries
 
+- EP-M2 review. The wire strategy generates graph names without namespaces,
+  so it cannot produce a loadable scene. Each of the 256 cases now also applies
+  the generated name and lighting to a known good scene and checks loader
+  acceptance before requiring schema acceptance.
+
 - EP-M1 review. A generated nullable unsigned integer admitted 4,294,967,296
   because its type was an array. The transform and independent audit now
   recognize integer alternatives. The canonical test also checks semantic
