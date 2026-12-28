@@ -482,6 +482,11 @@ comparison errors use `SchemaError`. The `schema_file_name`, `schema_id` and
 `schema_title` helpers share the version used by
 `DocumentVersion::acceptance_schema`. The loader owns semantic checks.
 
+The publisher integration check and guide tests share
+`scripts/guide_examples.py`. It reads marked examples from the users’ guide and
+passes only validated arguments to the compiled publisher in a temporary
+directory.
+
 The `scene-schema` example takes `--write` or `--check`, a directory and
 `--expect-version 1.0`. The check target uses Bash and `jq` to test the
 compiled executable. Validation requires `uv` with `uvx` to run

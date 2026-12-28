@@ -56,6 +56,7 @@ Thysalion ships one runnable demonstration binary per capability spike. The
 first is `demo-empty`: it opens a window, renders a ground plane from the
 isometric camera, and reports live diagnostics.
 
+<!-- tested-example: demo-launch -->
 ```sh
 make demo            # runs demo-empty
 make demo DEMO=empty # explicit form; later demos use their own names
@@ -122,6 +123,7 @@ reference to a missing palette entry still needs the engine check below.
 Thysalion ships four fixture scenes as committed JSON under `assets/scenes/`.
 To check one for validity, run:
 
+<!-- tested-example: scene-check -->
 ```sh
 cargo run -p thysalion-world --example scene-check -- \
     assets/scenes/keep-interior.scene.json
