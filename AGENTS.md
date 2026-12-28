@@ -385,6 +385,11 @@ project:
 
 ### Dependency management
 
+The scene schema has two exceptions to the caret policy. Pin `schemars` exactly
+for reproducible publication bytes and `jsonschema` exactly for stable
+validator diagnostic snapshots. Review upgrades with the schema regeneration
+procedure in the developers' guide.
+
 - **Mandate caret requirements for all dependencies.** All crate versions
   specified in `Cargo.toml` must use SemVer-compatible caret requirements (e.g.,
   `some-crate = "1.2.3"`, equivalent to `^1.2.3`). This is Cargo's default and

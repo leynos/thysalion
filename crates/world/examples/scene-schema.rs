@@ -94,3 +94,20 @@ fn failure(message: impl Display, code: u8) -> process::ExitCode {
     drop(writeln!(io::stderr().lock(), "scene-schema: {message}"));
     process::ExitCode::from(code)
 }
+
+#[cfg(test)]
+mod tests {
+    //! Exercise each argument guard independently of filesystem access.
+    use super::*;
+    #[rstest::rstest]
+    #[case("--write dir --expect-version 1.0", Some(true))]
+    #[case("--check dir --expect-version 1.0", Some(false))]
+    #[case("--check dir --expect-version", None)]
+    #[case("--read dir --expect-version 1.0", None)]
+    #[case("--write dir --version 1.0", None)]
+    #[case("--write dir --expect-version 2.0", None)]
+    fn arguments(#[case] input: &str, #[case] mode: Option<bool>) {
+        let parsed = parse_args(input.split_whitespace().map(str::to_owned));
+        assert_eq!(parsed.ok(), mode.map(|write| (write, "dir".into())));
+    }
+}

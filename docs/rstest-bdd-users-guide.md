@@ -23,32 +23,18 @@ owner, the developer, and the tester.
 
 ## Toolchain requirements
 
-`rstest-bdd` targets Rust 1.88 or newer across every crate in the workspace.
-Each `Cargo.toml` declares `rust-version = "1.88"`, so `cargo` will refuse to
-compile the project on older compilers. The workspace uses the Rust 2024
-edition.
-
-`rstest-bdd` builds, tests, and lints on stable Rust. The repository pins that
-toolchain through `rust-toolchain.toml`, so ordinary `cargo` and Clippy
-commands use stable Rust.
-
-### Formatting toolchain
-
-The workspace's `.rustfmt.toml` uses unstable formatting options. `make fmt` and
-`make check-fmt` therefore select the dated nightly formatter named by
-`FMT_TOOLCHAIN` in the Makefile, while every other Cargo invocation stays on
-stable. Install the matching formatter after installing the stable toolchain:
+Thysalion pins `nightly-2026-11-05` in `rust-toolchain.toml`. Install the
+matching formatter and run the repository formatting targets.
 
 ```sh
-rustup toolchain install nightly-2026-08-07 --profile minimal --component rustfmt
+rustup toolchain install nightly-2026-11-05 --profile minimal --component rustfmt
+make fmt
+make check-fmt
 ```
 
-Use `make fmt` rather than stable `cargo fmt`. Configure editor format-on-save
-to invoke `rustup run nightly-2026-08-07 rustfmt`, with any editor-specific
-arguments needed to pass the current file on standard input and read the
-formatted output from standard output. For rust-analyzer clients, set
-`rust-analyzer.rustfmt.overrideCommand` to that command array. This keeps local
-edits aligned with `make check-fmt` and CI.
+Framework examples, installation commands and regression fixtures below use the
+[upstream rstest-bdd checkout](https://github.com/leynos/rstest-bdd).
+Paths beginning with `crates/rstest-bdd` are relative to that checkout.
 
 Step definitions may be synchronous functions (`fn`) or asynchronous functions (
 `async fn`). The framework no longer depends on the `async-trait` crate to
@@ -131,7 +117,9 @@ fn starting_balance(ledger: &HouseholdLedger, start: i32) {
 }
 ```
 
-Running `cargo test -p japanese-ledger` executes both Japanese scenarios. The
+In the
+[upstream checkout](https://github.com/leynos/rstest-bdd/tree/main/examples/japanese-ledger),
+running `cargo test -p japanese-ledger` executes both Japanese scenarios. The
 full source lives under `examples/japanese-ledger/` for teams that want to copy
 the structure into their projects.
 
@@ -391,9 +379,11 @@ fn last_input(world: &ReportWorld) {
 
 - A rustc internal compiler error (ICE) affected some nightly compilers when
   expanding macro‑driven scenarios with `&mut` fixtures. See
-  `crates/rstest-bdd/tests/mutable_world_macro.rs` for a guarded example and
-  `crates/rstest-bdd/tests/mutable_fixture.rs` for the context‑level regression
-  test used until the upstream fix lands. Tracking details live in
+  [mutable_world_macro.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_world_macro.rs)
+  for a guarded example and
+  [mutable_fixture.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_fixture.rs)
+  for the context‑level regression test used until the upstream fix lands.
+  Tracking details live in
   `docs/known-issues.md#rustc-internal-compiler-error-ice-with-mutable-world-macro`.
 - For advanced cases—custom fixture injection or manual borrowing—use
   `StepContext::insert_owned` and `StepContext::borrow_mut` directly; the
@@ -791,11 +781,13 @@ ctx.insert_owned::<World>("world", &world);
 
 ### Borrowing fixtures from `StepContext`
 
-Custom step-execution plumbing can borrow fixtures through `&StepContext`.
-`try_borrow` returns an opaque `FixtureRef<T>` for shared access, while
-`try_borrow_mut` returns an opaque `FixtureRefMut<T>` for mutable access.
-Borrow state is tracked per fixture, so mutable guards for distinct fixtures
-can be held concurrently:
+In v0.7.0 and later, custom step-execution plumbing can borrow fixtures through
+`&StepContext`. `try_borrow` returns an opaque `FixtureRef<T>` for shared
+access, while `try_borrow_mut` returns an opaque `FixtureRefMut<T>` for mutable
+access. Borrow state is tracked per fixture, so mutable guards for distinct
+fixtures can be held concurrently. The 0.6.x contract used in Thysalion
+prevents a step from borrowing two mutable fixtures at once. The following
+example requires v0.7.0 or later.
 
 ```rust,no_run
 use rstest_bdd::{FixtureBorrowError, StepContext};
@@ -1167,7 +1159,7 @@ Feature: Bevy world
 ```
 
 The compile-checked mirror for this cookbook lives at
-`crates/rstest-bdd/tests/fixtures_macros/scenario_third_party_harness_cookbook.rs`.
+[fixtures_macros/scenario_third_party_harness_cookbook.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_third_party_harness_cookbook.rs).
 Maintainers should keep that fixture and the snippets above aligned when the
 third-party harness contract changes.
 
@@ -1786,10 +1778,11 @@ consuming crate's growth cost one binding file per scenario rather than a fresh
 copy of the helpers.
 
 The executable reference for this shape lives at
-`crates/rstest-bdd/tests/bulk_migration_cookbook_a.rs` and `_b.rs`, both sharing
-`crates/rstest-bdd/tests/common/bulk_migration_steps.rs`; the compile-checked
-mirror is the trybuild fixture
-`crates/rstest-bdd/tests/fixtures_macros/scenario_bulk_migration_cookbook.rs`.
+[bulk_migration_cookbook_a.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/bulk_migration_cookbook_a.rs)
+and `_b.rs`, both sharing
+[common/bulk_migration_steps.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/common/bulk_migration_steps.rs);
+the compile-checked mirror is the trybuild fixture
+[fixtures_macros/scenario_bulk_migration_cookbook.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_bulk_migration_cookbook.rs).
 If a snippet here drifts from those, the suite wins.
 
 #### Applying it to stateful GPUI scenarios
@@ -2089,7 +2082,7 @@ enables test code to `.await` async operations while preserving the `RefCell`
 ### Using `#[scenario]` with async
 
 Declare the test function as `async fn` and add
-`#[tokio::test(flavor = "current_thread")]` before the `#[scenario]` attribute.
+`#[tokio::test(flavor = "current_thread")]` below the `#[scenario]` attribute.
 The macro detects the async signature and generates an async step executor:
 
 ```rust,no_run
@@ -2441,12 +2434,11 @@ Once feature files and step definitions are in place, scenarios run via the
 usual `cargo test` command. Test functions created by the `#[scenario]` macro
 behave like other `rstest` tests; they honour `#[tokio::test]` attributes if
 applied to the original function. Each scenario runs its steps sequentially in
-the order defined in the feature file. By default, missing steps emit a
-compile‑time warning and are checked again at runtime, so steps can live in
-other crates. Enabling the `compile-time-validation` feature on
-`rstest-bdd-macros` registers steps and performs compile‑time validation,
-emitting warnings for any that are missing. The
-`strict-compile-time-validation` feature builds on this and turns those
+the order defined in the feature file. By default, missing steps are detected
+at runtime, so steps can live in other crates. Enabling the
+`compile-time-validation` feature on `rstest-bdd-macros` registers steps and
+performs compile‑time validation, emitting warnings for any that are missing.
+The `strict-compile-time-validation` feature builds on this and turns those
 warnings into `compile_error!`s when all step definitions are local. This
 prevents behaviour specifications from silently drifting from the code while
 still permitting cross‑crate step sharing.
@@ -2465,7 +2457,7 @@ For strict checking use:
 rstest-bdd-macros = { version = "0.6.0", features = ["strict-compile-time-validation"] }
 ```
 
-Steps are only validated when one of these features is enabled.
+Only compile-time validation requires one of these features.
 
 Best practices for writing effective scenarios include:
 
@@ -2891,7 +2883,8 @@ Neovim, Zed, Helix, etc.).
 
 ### Installation
 
-Build and install the language server from the workspace:
+Build and install the language server from the root of the
+[upstream workspace](https://github.com/leynos/rstest-bdd).
 
 ```bash
 cargo install --path crates/rstest-bdd-server
@@ -3214,10 +3207,10 @@ workflow: write Gherkin scenarios, implement matching Rust functions with
 names for fixture injection (use `#[from]` when renaming), and bind tests to
 scenarios with `#[scenario]`. Step definitions are discovered at link time via
 the `inventory` crate, and scenarios execute all steps in sequence before
-running any remaining test code. While advanced Gherkin constructs and
-parameterization remain on the horizon, this foundation allows teams to
-integrate acceptance criteria into their Rust test suites and to engage all
-three amigos in the specification process.
+running any remaining test code. Scenario Outlines and Examples tables support
+parameterization. This foundation allows teams to integrate acceptance criteria
+into their Rust test suites and to engage all three amigos in the specification
+process.
 
 [scenario-status]: https://docs.rs/rstest-bdd/latest/rstest_bdd/reporting/enum.ScenarioStatus.html
 [adr-001]: https://github.com/leynos/rstest-bdd/blob/main/docs/adr-001-async-fixtures-and-test.md

@@ -189,20 +189,12 @@ fn committed_schema_is_current() {
 #[case(2, 0)]
 fn stamp_strings_follow_version(#[case] major: u16, #[case] minor: u16) {
     let version = DocumentVersion { major, minor };
-    assert_that!(
-        schema_file_name(version),
-        eq(&format!("scene-document-{major}.{minor}.schema.json"))
-    );
-    assert_that!(
-        schema_id(version),
-        eq(&format!(
-            "https://thysalion.df12.net/schemas/scene-document-{major}.{minor}.schema.json"
-        ))
-    );
-    assert_that!(
-        schema_title(version),
-        eq(&format!("Thysalion scene document {major}.{minor}"))
-    );
+    let name = format!("scene-document-{major}.{minor}.schema.json");
+    let id = format!("https://thysalion.df12.net/schemas/{name}");
+    let title = format!("Thysalion scene document {major}.{minor}");
+    assert_that!(schema_file_name(version), eq(&name));
+    assert_that!(schema_id(version), eq(&id));
+    assert_that!(schema_title(version), eq(&title));
 }
 
 #[test]

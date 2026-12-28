@@ -264,6 +264,9 @@ schema-validate: ## Validate fixture scenes against the schema without Cargo
 	$(CHECK_JSONSCHEMA) --schemafile $(SCENE_SCHEMA) assets/scenes/*.scene.json
 
 schema-check: ## Verify the published schema is current, then validate
+	@set -eo pipefail; binary=$$($(CARGO) build --locked -p thysalion-world --example scene-schema --message-format=json-render-diagnostics | \
+		jq -er 'select(.target.name == "scene-schema" and .executable != null) | .executable'); \
+		bash scripts/test-scene-schema.sh "$$binary" "$(SCENE_SCHEMA_VERSION)"
 	$(SCENE_SCHEMA_TOOL) --check $(SCENE_SCHEMA_DIR) \
 		--expect-version $(SCENE_SCHEMA_VERSION)
 	+$(MAKE) schema-validate

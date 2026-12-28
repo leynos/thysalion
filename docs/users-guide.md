@@ -82,6 +82,14 @@ the code, the code wins and this guide needs updating.
 
 ## Validating a scene without the engine
 
+For maintainers with Rust installed, these direct publisher commands regenerate
+the file and then check it from the repository root.
+
+```sh
+cargo run -p thysalion-world --example scene-schema -- --write schemas --expect-version 1.0
+cargo run -p thysalion-world --example scene-schema -- --check schemas --expect-version 1.0
+```
+
 From the repository root, check a JSON scene with
 [check-jsonschema](https://check-jsonschema.readthedocs.io/).
 
@@ -123,6 +131,9 @@ full option list. The developer guide's "Scene fixtures" section and
 and how to read a diagnostic report.
 
 ### Rust consumers
+
+The [0.2.0 migration note](migrations/0.2.0.md#published-schema-api) describes
+the additive schema API. Existing scene files remain valid.
 
 The validated palette API uses `scene::palette::FacePassability` for each face
 of `scene::palette::Passability` instead of a bare boolean. Convert values with
