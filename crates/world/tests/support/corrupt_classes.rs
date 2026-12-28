@@ -83,6 +83,17 @@ pub const CLASSES: &[(&str, Option<&str>)] = &[
     // Documents that do not parse.
     ("unknown-document-field", None),
     ("truncated-json", None),
+    // Decoder-level structural faults.
+    ("wrong-type-field", None),
+    ("missing-required-field", None),
+    ("unknown-enum-variant", None),
+    ("palette-index-overflow", None),
+    ("run-length-overflow", None),
+    ("negative-dimension", None),
+    ("angle-overflow", None),
+    ("colour-arity", None),
+    ("payload-unknown-tag", None),
+    ("null-required", None),
 ];
 
 /// The two advisory classes, which load and are refused only by `--strict`.

@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: angle-overflow.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: angle-overflow.scene.json: malformed JSON document at lighting.sun_path.azimuth_centidegrees: invalid value: integer `2147483648`, expected i32 at line 152 column 40

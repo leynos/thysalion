@@ -230,8 +230,9 @@ fn every_diagnostic_class_has_a_fixture() {
 /// `scene.voxels.too-many-runs` needs 65,537 runs in one chunk. All three are
 /// resource attacks rather than authoring mistakes, they run to megabytes as
 /// files, and what matters about them is that the loader terminates within a
-/// bound rather than what the message says. They are constructed in memory as
-/// hostile inputs instead.
+/// bound rather than what the message says. O5 also covers
+/// `scene.palette.too-large` with an in-memory case. They are constructed in
+/// memory as hostile inputs instead.
 ///
 /// The fourth, `scene.knowledge.resource-unreadable`, needs a source that fails
 /// on read rather than a file that is missing. Git cannot portably check in a

@@ -189,6 +189,7 @@ impl PassabilityDocument {
 #[serde(deny_unknown_fields)]
 pub struct EmissionDocument {
     /// Emitted light level, 0 to 15 inclusive. Zero means inert.
+    #[schemars(range(max = crate::scene::palette::LightEmission::MAX_INTENSITY))]
     pub intensity: u8,
     /// Emitted colour as 8-bit red, green, and blue channels.
     pub colour: [u8; 3],

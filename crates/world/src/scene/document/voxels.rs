@@ -29,10 +29,13 @@ pub struct VoxelPosDocument {
 #[serde(deny_unknown_fields)]
 pub struct ExtentDocument {
     /// Extent along the `x` axis, in voxels.
+    #[schemars(range(min = 1), extend("multipleOf" = crate::grid::DESIGN_CHUNK_SIZE))]
     pub x: u32,
     /// Extent along the `y` axis, in voxels.
+    #[schemars(range(min = 1), extend("multipleOf" = crate::grid::DESIGN_CHUNK_SIZE))]
     pub y: u32,
     /// Extent along the `z` axis, in voxels.
+    #[schemars(range(min = 1), extend("multipleOf" = crate::grid::DESIGN_CHUNK_SIZE))]
     pub z: u32,
 }
 
@@ -61,6 +64,7 @@ pub struct ChunkCoordDocument {
 #[serde(deny_unknown_fields)]
 pub struct VoxelRunDocument {
     /// Consecutive voxels this run covers. Never zero in a valid document.
+    #[schemars(range(min = 1))]
     pub length: u32,
     /// Palette index repeated across the run.
     pub index: u16,

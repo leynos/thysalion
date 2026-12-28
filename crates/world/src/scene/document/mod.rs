@@ -151,8 +151,10 @@ pub struct SceneDocument {
     /// Grid bounds, in voxels. A multiple of `chunk_size` on every axis.
     pub dimensions: ExtentDocument,
     /// Chunk edge length, in voxels. Design §7.1 fixes this at 32.
+    #[schemars(range(equal = crate::grid::DESIGN_CHUNK_SIZE))]
     pub chunk_size: u32,
     /// The ordered palette. Index zero is always air.
+    #[schemars(length(min = 1, max = super::palette::MAX_PALETTE_ENTRIES))]
     pub palette: Vec<VoxelTypeDocument>,
     /// Populated chunks, sorted by coordinate. An absent chunk is all air.
     pub voxels: Vec<ChunkEntryDocument>,

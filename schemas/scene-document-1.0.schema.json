@@ -136,7 +136,7 @@
         },
         "intensity": {
           "description": "Emitted light level, 0 to 15 inclusive. Zero means inert.",
-          "maximum": 255,
+          "maximum": 15,
           "minimum": 0,
           "type": "integer"
         }
@@ -179,19 +179,22 @@
         "x": {
           "description": "Extent along the `x` axis, in voxels.",
           "maximum": 4294967295,
-          "minimum": 0,
+          "minimum": 1,
+          "multipleOf": 32,
           "type": "integer"
         },
         "y": {
           "description": "Extent along the `y` axis, in voxels.",
           "maximum": 4294967295,
-          "minimum": 0,
+          "minimum": 1,
+          "multipleOf": 32,
           "type": "integer"
         },
         "z": {
           "description": "Extent along the `z` axis, in voxels.",
           "maximum": 4294967295,
-          "minimum": 0,
+          "minimum": 1,
+          "multipleOf": 32,
           "type": "integer"
         }
       },
@@ -562,7 +565,7 @@
         "length": {
           "description": "Consecutive voxels this run covers. Never zero in a valid document.",
           "maximum": 4294967295,
-          "minimum": 0,
+          "minimum": 1,
           "type": "integer"
         }
       },
@@ -626,8 +629,8 @@
   "properties": {
     "chunk_size": {
       "description": "Chunk edge length, in voxels. Design §7.1 fixes this at 32.",
-      "maximum": 4294967295,
-      "minimum": 0,
+      "maximum": 32,
+      "minimum": 32,
       "type": "integer"
     },
     "dimensions": {
@@ -655,6 +658,8 @@
       "items": {
         "$ref": "#/$defs/VoxelTypeDocument"
       },
+      "maxItems": 65536,
+      "minItems": 1,
       "type": "array"
     },
     "version": {

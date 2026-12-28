@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: unknown-enum-variant.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: unknown-enum-variant.scene.json: malformed JSON document at palette[0].material: unknown variant `plasma`, expected one of `air`, `stone`, `timber`, `roofing`, `cloth`, `ground`, `natural`, `water` at line 16 column 26

@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: run-length-overflow.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: run-length-overflow.scene.json: malformed JSON document at voxels[0].payload.runs[0].length: invalid value: integer `4294967296`, expected u32 at line 79 column 32

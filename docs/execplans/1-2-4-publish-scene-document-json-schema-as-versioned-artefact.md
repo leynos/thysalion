@@ -262,7 +262,7 @@ Hard invariants. Violation requires escalation, not a workaround.
 - [x] (2026-12-27) EP-M1: the emitter with stamp, integer fidelity, and
       canonical
   rendering, plus the committed artefact.
-- [ ] EP-M2: local-rule annotations, new structural fixtures, and
+- [x] (2026-12-28) EP-M2: local-rule annotations, new structural fixtures, and
   classification and differential verification.
 - [ ] EP-M3: behavioural suite, end-to-end check, frozen-history guard, and
   Makefile and CI wiring.
@@ -335,6 +335,14 @@ Hard invariants. Violation requires escalation, not a workaround.
   theorem.
 
 ## Decision log
+
+- 2026-12-28. The existing generator only emits positive lengths and legal
+  intensities. Bias half the 256 generated cases towards chunk size 16 to
+  exercise rejection without changing shared fixtures. The coverage scene uses
+  two prototypes because a non-null parent needs an existing target. The sweep
+  visits every instance and compares normalized leaf paths with the expanded
+  definition tree. The control restores the primitive derives on annotated
+  fields before compiling the untransformed schema.
 
 - 2026-12-27. Keep traversal private and test the emitted data independently.
   Visit nested schemas recursively, preserving boolean schemas. Give the major
@@ -1224,6 +1232,16 @@ cannot reach the network locally, the byte comparison still runs in
 `cargo test`, and `make schema-validate` can be retried later.
 
 ## Artefacts and notes
+
+- EP-M2 red. The unstamped local bounds let through chunk size 16 and
+  dimension 33. Six corrupt scenes passed incorrectly. The seventh predicted
+  mismatch was already rejected by EP-M1's version stamp.
+- EP-M2 green. The committed 23,411-byte schema agreed on all 1,822 edits.
+  The loader accepted 354, rejected 1,187 as malformed, 91 under local rules
+  and 190 for semantic reasons. The negative control diverged. The oversized
+  palette failed both checks. All four shipped scenes passed. The validator
+  rejected 19 structural cases and accepted 18 semantic and two warning cases.
+  All ten new reports were reviewed and no old snapshot changed.
 
 - EP-M1 red. The three temporary controls failed as expected. Reading the
   committed schema returned `NotFound`. The unmodified version derive accepted

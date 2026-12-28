@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: palette-index-overflow.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: palette-index-overflow.scene.json: malformed JSON document at voxels[0].payload.uniform: invalid value: integer `65536`, expected u16 at line 77 column 24
