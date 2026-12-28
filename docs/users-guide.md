@@ -91,8 +91,8 @@ uvx --from check-jsonschema==0.38.0 check-jsonschema \
   assets/scenes/keep-interior.scene.json
 ```
 
-For inline diagnostics, add this association to your VS Code workspace
-settings. It leaves the scene document unchanged.
+For inline diagnostics, add this association to the VS Code workspace settings.
+It leaves the scene document unchanged.
 
 ```json
 {

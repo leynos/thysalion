@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Accepted on 2026-12-28. Publish a derived JSON Schema for each scene document
+version and keep the loader authoritative for semantic checks.
 
 ## Date
 
