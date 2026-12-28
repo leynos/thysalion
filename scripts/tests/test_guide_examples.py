@@ -77,3 +77,20 @@ def test_fence_styles(delimiter: str) -> None:
         examples(body)
     marked = f"<!-- tested-example: sample -->\n{body}"
     assert examples(marked) == {"sample": "make demo"}, "lost marked example"
+
+
+@pytest.mark.parametrize(
+    ("opening", "interior", "closing"),
+    [
+        ("````", "```", "````"),
+        ("~~~", "```", "~~~"),
+        ("````", "````sh", "````"),
+        ("````", "```sh", "`````"),
+        ("~~~", "~~~ trailing", "~~~~"),
+    ],
+)
+def test_closing_fence(opening: str, interior: str, closing: str) -> None:
+    """Only a matching delimiter of sufficient length can end the example."""
+    body = f"before\n{interior}\nafter"
+    marked = f"<!-- tested-example: sample -->\n{opening}text\n{body}\n{closing}"
+    assert examples(marked) == {"sample": body}, "incorrect closing fence"
