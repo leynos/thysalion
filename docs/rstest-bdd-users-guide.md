@@ -117,11 +117,10 @@ fn starting_balance(ledger: &HouseholdLedger, start: i32) {
 }
 ```
 
-In the
-[upstream checkout](https://github.com/leynos/rstest-bdd/tree/main/examples/japanese-ledger),
-running `cargo test -p japanese-ledger` executes both Japanese scenarios. The
-full source lives under `examples/japanese-ledger/` for teams that want to copy
-the structure into their projects.
+In the [upstream checkout][up-ledger], running `cargo test -p japanese-ledger`
+executes both Japanese scenarios. The full source lives under
+`examples/japanese-ledger/` for teams that want to copy the structure into
+their projects.
 
 ## Step definitions
 
@@ -379,11 +378,9 @@ fn last_input(world: &ReportWorld) {
 
 - A rustc internal compiler error (ICE) affected some nightly compilers when
   expanding macro‑driven scenarios with `&mut` fixtures. See
-  [mutable_world_macro.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_world_macro.rs)
-  for a guarded example and
-  [mutable_fixture.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_fixture.rs)
-  for the context‑level regression test used until the upstream fix lands.
-  Tracking details live in
+  [mutable_world_macro.rs][up-mutable-world-macro] for a guarded example and
+  [mutable_fixture.rs][up-mutable-fixture] for the context‑level regression
+  test used until the upstream fix lands. Tracking details live in
   `docs/known-issues.md#rustc-internal-compiler-error-ice-with-mutable-world-macro`.
 - For advanced cases—custom fixture injection or manual borrowing—use
   `StepContext::insert_owned` and `StepContext::borrow_mut` directly; the
@@ -1159,9 +1156,9 @@ Feature: Bevy world
 ```
 
 The compile-checked mirror for this cookbook lives at
-[fixtures_macros/scenario_third_party_harness_cookbook.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_third_party_harness_cookbook.rs).
-Maintainers should keep that fixture and the snippets above aligned when the
-third-party harness contract changes.
+[scenario_third_party_harness_cookbook.rs][up-harness]. Maintainers should keep
+that fixture and the snippets above aligned when the third-party harness
+contract changes.
 
 Harness adapters must faithfully propagate the runner's return value inside
 `Ok(...)`. For fallible scenarios that return `Result<(), E>`, swallowing
@@ -1267,7 +1264,7 @@ runners that do not collect `tracing` events still surface the scenario name on
 failure. This makes a failing GPUI scenario identifiable from the `cargo test`
 or `cargo nextest` output without cross-referencing libtest function names
 against feature files. For a concrete regression example, see
-`crates/rstest-bdd-harness-gpui/tests/scenario_name_in_logs.rs`.
+[scenario_name_in_logs.rs][up-scenario-name-in-logs].
 
 #### Stateful GPUI scenarios with durable handles
 
@@ -1296,7 +1293,7 @@ against feature files. For a concrete regression example, see
 > **Which gpui does this playbook target?**
 >
 > The snippets below and the regression suite at
-> `crates/rstest-bdd-harness-gpui/tests/stateful_window.rs` are written
+> [stateful_window.rs][up-stateful-window] are written
 > against the *vendored* gpui under `vendor/gpui`. Downstream crates using
 > the *published* `gpui 0.2.2` on crates.io encounter a different test API.
 > The four shapes that differ are:
@@ -1359,12 +1356,11 @@ short-circuited (for example through `skip!`) or panicked in a way that
 suppressed `Drop`. The `Drop` reset covers the symmetric case where the
 *current* scenario panics and the next scenario's fixture is not yet
 constructed when teardown happens. Deleting either call is a correctness
-regression: the regression suite at
-`crates/rstest-bdd-harness-gpui/tests/stateful_window.rs` asserts
-`stale_window_count == 0` after the constructor-side reset to make the ordering
-observable, and the second scenario in `tests/features/stateful_window.feature`
-("Opening a second GPUI window starts from reset state") fails if the `Drop`
-reset is removed.
+regression: the regression suite at [stateful_window.rs][up-stateful-window]
+asserts `stale_window_count == 0` after the constructor-side reset to make the
+ordering observable, and the second scenario in
+[stateful_window.feature][up-feature] ("Opening a second GPUI window starts
+from reset state") fails if the `Drop` reset is removed.
 
 Each `#[scenario]` that participates in this protocol must carry `#[serial]`
 from the [`serial_test`](https://docs.rs/serial_test/) crate. GPUI scenarios
@@ -1380,10 +1376,10 @@ test-group matrix.
 #### Worked example
 
 The scenario-state and vendored call-site snippets below mirror the regression
-suite at `crates/rstest-bdd-harness-gpui/tests/stateful_window.rs` exactly.
-Treat that file as the executable reference: if a snippet here drifts from the
-suite, the suite wins and this section should be updated to match. Projects
-consuming published `gpui 0.2.2` should use the parallel
+suite at [stateful_window.rs][up-stateful-window] exactly. Treat that file as
+the executable reference: if a snippet here drifts from the suite, the suite
+wins and this section should be updated to match. Projects consuming published
+`gpui 0.2.2` should use the parallel
 [published call-site variants](#published-gpui-022-stateful-step-variants)
 instead.
 
@@ -1660,10 +1656,10 @@ binding name is part of the contract.
   why the workaround took this shape under the 0.6.x borrow contract.
 - [ADR-012][adr-012] records the v0.7.0 guard-based borrowing redesign that
   supersedes the thread-local approach.
-- `crates/rstest-bdd-harness-gpui/tests/stateful_window.rs` is the
+- [stateful_window.rs][up-stateful-window] is the
   executable reference suite. Read it to confirm that the snippet here still
   matches the regression coverage.
-- `crates/rstest-bdd-harness-gpui/tests/features/stateful_window.feature`
+- [stateful_window.feature][up-feature]
   shows the Gherkin shape the suite binds to.
 - The v0.6.0 migration guide's [Migrate a stateful GPUI
   test][gpui-migration] subsection (inside "Adopt GPUI harness configuration")
@@ -1778,12 +1774,11 @@ consuming crate's growth cost one binding file per scenario rather than a fresh
 copy of the helpers.
 
 The executable reference for this shape lives at
-[bulk_migration_cookbook_a.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/bulk_migration_cookbook_a.rs)
-and `_b.rs`, both sharing
-[common/bulk_migration_steps.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/common/bulk_migration_steps.rs);
-the compile-checked mirror is the trybuild fixture
-[fixtures_macros/scenario_bulk_migration_cookbook.rs](https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_bulk_migration_cookbook.rs).
-If a snippet here drifts from those, the suite wins.
+[bulk_migration_cookbook_a.rs][up-bulk-migration-cookbook-a] and
+[bulk_migration_cookbook_b.rs][up-bulk-migration-cookbook-b], both sharing
+[bulk_migration_steps.rs][up-bulk-migration-steps]; the compile-checked mirror
+is the trybuild fixture [scenario_bulk_migration_cookbook.rs][up-bulk]. If a
+snippet here drifts from those, the suite wins.
 
 #### Applying it to stateful GPUI scenarios
 
@@ -1799,8 +1794,7 @@ cleanup fixture is required.
 
 The durable-handle details remain the same: store `Entity<T>` and
 `AnyWindowHandle`, then rebuild `VisualTestContext` inside the step that needs
-it. The executable GPUI reference is
-`crates/rstest-bdd-harness-gpui/tests/stateful_window.rs`.
+it. The executable GPUI reference is [stateful_window.rs][up-stateful-window].
 
 **Historical v0.6.x context:** the earlier worked example used thread-local
 state, explicit reset helpers, and a `Drop` cleanup guard because its
@@ -3275,3 +3269,15 @@ invocation that binds it, which re-parses every feature file in the bound
 directory. Measured at roughly 5.4 s for 100 files with five scenarios each on
 a development host. For large feature directories, split them across several
 test binaries with disjoint `scenarios!` invocations.
+
+[up-mutable-world-macro]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_world_macro.rs
+[up-mutable-fixture]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/mutable_fixture.rs
+[up-harness]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_third_party_harness_cookbook.rs
+[up-bulk-migration-cookbook-a]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/bulk_migration_cookbook_a.rs
+[up-bulk-migration-steps]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/common/bulk_migration_steps.rs
+[up-bulk]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/fixtures_macros/scenario_bulk_migration_cookbook.rs
+[up-scenario-name-in-logs]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd-harness-gpui/tests/scenario_name_in_logs.rs
+[up-stateful-window]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd-harness-gpui/tests/stateful_window.rs
+[up-bulk-migration-cookbook-b]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd/tests/bulk_migration_cookbook_b.rs
+[up-feature]: https://github.com/leynos/rstest-bdd/blob/main/crates/rstest-bdd-harness-gpui/tests/features/stateful_window.feature
+[up-ledger]: https://github.com/leynos/rstest-bdd/tree/main/examples/japanese-ledger

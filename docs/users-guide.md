@@ -85,6 +85,7 @@ the code, the code wins and this guide needs updating.
 For maintainers with Rust installed, these direct publisher commands regenerate
 the file and then check it from the repository root.
 
+<!-- tested-example: scene-schema-publisher -->
 ```sh
 cargo run -p thysalion-world --example scene-schema -- --write schemas --expect-version 1.0
 cargo run -p thysalion-world --example scene-schema -- --check schemas --expect-version 1.0
@@ -93,6 +94,7 @@ cargo run -p thysalion-world --example scene-schema -- --check schemas --expect-
 From the repository root, check a JSON scene with
 [check-jsonschema](https://check-jsonschema.readthedocs.io/).
 
+<!-- tested-example: scene-schema-validation -->
 ```sh
 uvx --from check-jsonschema==0.38.0 check-jsonschema \
   --schemafile schemas/scene-document-1.0.schema.json \
@@ -102,6 +104,7 @@ uvx --from check-jsonschema==0.38.0 check-jsonschema \
 For inline diagnostics, add this association to the VS Code workspace settings.
 It leaves the scene document unchanged.
 
+<!-- tested-example: scene-schema-editor -->
 ```json
 {
   "json.schemas": [{
