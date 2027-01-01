@@ -1,6 +1,6 @@
 .PHONY: help all clean fetch test build release coverage lint lint-clippy lint-whitaker \
 	typecheck fmt check-fmt markdownlint spelling nixie audit rust-audit demo \
-	scenes scenes-check scripts-test install-build-tools check-build-tools \
+	schema schema-check schema-validate scenes scenes-check scripts-test install-build-tools check-build-tools \
 	install-markdownlint test-workflow-contracts
 
 SHELL := bash
@@ -119,6 +119,7 @@ all: ## Perform a comprehensive check of code, sequentially
 	+$(MAKE) spelling
 	+$(MAKE) scripts-test
 	+$(MAKE) scenes-check
+	+$(MAKE) schema-check
 
 clean: ## Remove build artifacts
 	$(CARGO) clean
@@ -253,6 +254,28 @@ spelling: ## Enforce en-GB-oxendict spelling in Markdown prose
 
 nixie: ## Validate Mermaid diagrams
 	$(NIXIE) --no-sandbox
+
+SCENE_SCHEMA_DIR := schemas
+SCENE_SCHEMA_VERSION := 1.0
+SCENE_SCHEMA := $(SCENE_SCHEMA_DIR)/scene-document-$(SCENE_SCHEMA_VERSION).schema.json
+SCENE_SCHEMA_TOOL = $(CARGO) run --quiet -p thysalion-world --example scene-schema --
+CHECK_JSONSCHEMA ?= uvx --exclude-newer 2026-09-22 --from check-jsonschema==0.38.0 check-jsonschema
+
+schema: ## Regenerate the published scene document JSON Schema
+	$(SCENE_SCHEMA_TOOL) --write $(SCENE_SCHEMA_DIR) \
+		--expect-version $(SCENE_SCHEMA_VERSION)
+
+schema-validate: ## Validate fixture scenes against the schema without Cargo
+	$(CHECK_JSONSCHEMA) --check-metaschema $(SCENE_SCHEMA_DIR)/*.schema.json
+	$(CHECK_JSONSCHEMA) --schemafile $(SCENE_SCHEMA) assets/scenes/*.scene.json
+
+schema-check: ## Verify the published schema is current, then validate
+	@set -eo pipefail; binary=$$($(CARGO) build --locked -p thysalion-world --example scene-schema --message-format=json-render-diagnostics | \
+		jq -er 'select(.target.name == "scene-schema" and .executable != null) | .executable'); \
+		bash scripts/test-scene-schema.sh "$$binary" "$(SCENE_SCHEMA_VERSION)"
+	$(SCENE_SCHEMA_TOOL) --check $(SCENE_SCHEMA_DIR) \
+		--expect-version $(SCENE_SCHEMA_VERSION)
+	+$(MAKE) schema-validate
 
 scenes: ## Compile assets/scenes/src/ into the committed fixture scenes
 	$(SCENE_BUILDER)

@@ -83,7 +83,7 @@ scenes all later spikes and CI suites consume. See thysalion-design.md §7.
   - See thysalion-design.md §7.1 and §1.
   - Success: all four load through the validator; each is referenced by
     at least one demo or CI suite by the end of phase 6.
-- [ ] 1.2.4. Publish the scene document's JSON Schema as a versioned
+- [x] 1.2.4. Publish the scene document's JSON Schema as a versioned
   artefact.
   - Requires 1.2.1 and 1.2.3.
   - Emit the schema from the document types' existing `schemars` derives,

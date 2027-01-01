@@ -1,0 +1,63 @@
+---
+source: crates/world/tests/schema_fixtures.rs
+expression: "serde_json::to_string_pretty(&summary).expect(\"serialize paths\")"
+---
+{
+  "angle-overflow": [
+    "/lighting/sun_path/azimuth_centidegrees"
+  ],
+  "chunk-size-not-design": [
+    "/chunk_size"
+  ],
+  "colour-arity": [
+    "/palette/0/emission/colour"
+  ],
+  "emission-out-of-range": [
+    "/palette/1/emission/intensity"
+  ],
+  "empty-palette": [
+    "/palette"
+  ],
+  "missing-required-field": [
+    ""
+  ],
+  "negative-dimension": [
+    "/dimensions/x"
+  ],
+  "null-required": [
+    "/name"
+  ],
+  "palette-index-overflow": [
+    "/voxels/0/payload/uniform"
+  ],
+  "payload-unknown-tag": [
+    "/voxels/0/payload"
+  ],
+  "run-length-overflow": [
+    "/voxels/0/payload/runs/0/length"
+  ],
+  "truncated-json": [
+    "<unparseable>"
+  ],
+  "unaligned-dimensions": [
+    "/dimensions/x"
+  ],
+  "unknown-document-field": [
+    ""
+  ],
+  "unknown-enum-variant": [
+    "/palette/0/material"
+  ],
+  "unsupported-version": [
+    "/version/major"
+  ],
+  "wrong-type-field": [
+    "/chunk_size"
+  ],
+  "zero-dimension": [
+    "/dimensions/y"
+  ],
+  "zero-length-run": [
+    "/voxels/0/payload/runs/0/length"
+  ]
+}

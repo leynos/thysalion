@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: wrong-type-field.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: wrong-type-field.scene.json: malformed JSON document at chunk_size: invalid type: string "32", expected u32 at line 12 column 20

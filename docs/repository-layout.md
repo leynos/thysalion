@@ -40,6 +40,7 @@ omits build output such as `target/`.
 │   ├── users-guide.md
 │   └── ...
 ├── references/         # concept art (Git LFS)
+├── schemas/            # versioned JSON Schemas owned by the world crate
 ├── scripts/            # uv-run helpers and build-tool installer
 │   └── tests/          # pytest suite for the helper scripts
 ├── src/
@@ -134,6 +135,8 @@ dependency pins from `[workspace.dependencies]` in the root `Cargo.toml`.
 - `docs/execplans/`: Execution plans for roadmap steps.
 - `references/`: Concept art stored via Git LFS (see the developers'
   guide).
+- `schemas/`: The world crate publishes the generated scene schema here.
+  Retain earlier versions unchanged so tools can read historical documents.
 - `scripts/`: Python helper scripts run through `uv` (see
   `docs/scripting-standards.md`), including `build_fixture_scenes.py`, the
   fixture-scene generator behind `make scenes` and `make scenes-check`, plus

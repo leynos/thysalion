@@ -23,6 +23,10 @@ thiserror = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
+# Schema matchers, the pinned offline validator and artefact diffs.
+googletest = { workspace = true }
+jsonschema = { workspace = true }
+pretty_assertions = { workspace = true }
 insta = { workspace = true }
 proptest = { workspace = true }
 rmpv = { workspace = true }
@@ -38,6 +42,11 @@ thysalion-test-support = { workspace = true }
 [[test]]
 name = "loading"
 path = "tests/loading/main.rs"
+harness = true
+
+[[test]]
+name = "schema"
+path = "tests/schema/main.rs"
 harness = true
 
 [lints]

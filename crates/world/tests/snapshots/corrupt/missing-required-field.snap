@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: missing-required-field.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: missing-required-field.scene.json: malformed JSON document at .: missing field `lighting` at line 154 column 1

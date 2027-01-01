@@ -137,10 +137,10 @@ fixture path as a validation failure.
 
 ## The scene format reference
 
-Every field is mandatory. The document has no defaults of its own: an omitted
-field in a document is ambiguous between "the author meant the default" and "a
-tool dropped it". Authoring defaults live in the generator, where the only
-reader is the generator itself.
+Writers emit every field. The reader accepts either an absent key or `null` for
+five optional strings. These are `concept` on a palette entry, `extends` and
+`concept` on a prototype, and `prototype` and `concept` on a spawn. All other
+fields are required. Authoring defaults live in the generator.
 
 ### Top level
 
@@ -259,7 +259,46 @@ busiest plausible fixture at 2.33 MiB pretty-printed against a 1 MiB tolerance
 and 0.74 MiB compact, and the authoring sources — not the emitted JSON — are
 the review surface.
 
+## Published JSON Schema
+
+The world crate owns `scene::schema`. Editors can read the generated
+[scene schema](../schemas/scene-document-1.0.schema.json) without linking the
+engine. The public builder `scene_document_schema` derives the JSON structure
+from `SceneDocument`. The version field delegates to
+`DocumentVersion::acceptance_schema`, beside the reader policy. The stamp
+helpers supply the versioned filename, identifier and title to the builder and
+the example command.
+
+Only the generator uses the private integer transform. It intersects local
+constraints with Rust ranges and rejects unknown widths before publication. The
+canonical renderer sorts a fresh JSON tree, including objects inside arrays.
+Both the writer and `compare_artefact` use the same rendered bytes. The loader
+never consults this derived file.
+
+The public module `thysalion_world::scene::schema` stamps the JSON encoding
+with a versioned `$id`, a title, a regeneration comment and the enforced
+`version` range. The eight local rules below use the reader's constants.
+
+| Loader rule                           | Schema constraint                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `scene.version.unsupported`           | Require the supported major and a minor from zero through the supported minor. |
+| `scene.chunk-size.not-design`         | Require `DESIGN_CHUNK_SIZE`.                                                   |
+| `scene.dimensions.zero`               | Each axis is positive.                                                         |
+| `scene.dimensions.unaligned`          | Each axis is a multiple of `DESIGN_CHUNK_SIZE`.                                |
+| `scene.palette.empty`                 | Require at least one entry.                                                    |
+| `scene.palette.too-large`             | Allow at most `MAX_PALETTE_ENTRIES`.                                           |
+| `scene.palette.emission-out-of-range` | Cap intensity at `LightEmission::MAX_INTENSITY`.                               |
+| `scene.voxels.zero-length-run`        | Require a run length of at least one.                                          |
+
+A validator can accept integral floats such as `32.0` or lose duplicate keys
+during parsing. Only the loader checks injected `Bounds` and semantic rules
+such as namespace resolution, palette references and total volume. A failed
+union can point to the enclosing object. See
+[ADR 009](adrs/adr-0009-published-scene-document-schema.md).
+
 ## Version history
+
+Each document version adds a new schema file and freezes the previous bytes.
 
 Minecraft's 1.15-to-1.16 change to palette index packing broke every
 third-party tool, precisely because the change was invisible in the data and

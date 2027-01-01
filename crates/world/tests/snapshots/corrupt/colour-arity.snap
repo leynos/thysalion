@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: colour-arity.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: colour-arity.scene.json: malformed JSON document at palette[0].emission.colour: invalid length 2, expected an array of length 3 at line 31 column 9

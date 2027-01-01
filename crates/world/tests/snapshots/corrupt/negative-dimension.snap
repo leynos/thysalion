@@ -1,0 +1,8 @@
+---
+source: crates/world/tests/corrupt_fixtures.rs
+expression: outcome.output
+---
+document: negative-dimension.scene.json
+source root: tests/fixtures/corrupt
+0 error(s), 0 warning(s)
+malformed document: negative-dimension.scene.json: malformed JSON document at dimensions.x: invalid value: integer `-32`, expected u32 at line 8 column 12

@@ -43,6 +43,9 @@ workflow.
 
 - `make demo` runs a capability demonstration binary (`DEMO=empty` by
   default, so `make demo DEMO=empty` and `make demo` are equivalent).
+- `make schema` regenerates the current scene schema.
+- `make schema-check` compares the committed bytes with fresh output.
+- `make schema-validate` checks all shipped scene documents without Cargo.
 - `make scenes` compiles the fixture scenes under `assets/scenes/src/` into
   the committed `assets/scenes/*.scene.json` documents; most contributors will
   not need to run it directly.
@@ -53,6 +56,7 @@ Thysalion ships one runnable demonstration binary per capability spike. The
 first is `demo-empty`: it opens a window, renders a ground plane from the
 isometric camera, and reports live diagnostics.
 
+<!-- tested-example: demo-launch -->
 ```sh
 make demo            # runs demo-empty
 make demo DEMO=empty # explicit form; later demos use their own names
@@ -77,11 +81,49 @@ The binding table is defined once in the harness source
 because screenshots trigger on key release); if this list ever disagrees with
 the code, the code wins and this guide needs updating.
 
+## Validating a scene without the engine
+
+For maintainers with Rust installed, these direct publisher commands regenerate
+the file and then check it from the repository root.
+
+<!-- tested-example: scene-schema-publisher -->
+```sh
+cargo run -p thysalion-world --example scene-schema -- --write schemas --expect-version 1.0
+cargo run -p thysalion-world --example scene-schema -- --check schemas --expect-version 1.0
+```
+
+From the repository root, check a JSON scene with
+[check-jsonschema](https://check-jsonschema.readthedocs.io/).
+
+<!-- tested-example: scene-schema-validation -->
+```sh
+uvx --from check-jsonschema==0.38.0 check-jsonschema \
+  --schemafile schemas/scene-document-1.0.schema.json \
+  assets/scenes/keep-interior.scene.json
+```
+
+For inline diagnostics, add this association to the VS Code workspace settings.
+It leaves the scene document unchanged.
+
+<!-- tested-example: scene-schema-editor -->
+```json
+{
+  "json.schemas": [{
+    "fileMatch": ["*.scene.json"],
+    "url": "./schemas/scene-document-1.0.schema.json"
+  }]
+}
+```
+
+The schema covers JSON only. It can catch a misaligned dimension, but a
+reference to a missing palette entry still needs the engine check below.
+
 ## Checking a scene
 
 Thysalion ships four fixture scenes as committed JSON under `assets/scenes/`.
 To check one for validity, run:
 
+<!-- tested-example: scene-check -->
 ```sh
 cargo run -p thysalion-world --example scene-check -- \
     assets/scenes/keep-interior.scene.json
@@ -94,6 +136,9 @@ full option list. The developer guide's "Scene fixtures" section and
 and how to read a diagnostic report.
 
 ### Rust consumers
+
+The [0.2.0 migration note](migrations/0.2.0.md#published-schema-api) describes
+the additive schema API. Existing scene files remain valid.
 
 The validated palette API uses `scene::palette::FacePassability` for each face
 of `scene::palette::Passability` instead of a bare boolean. Convert values with
