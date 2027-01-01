@@ -15,6 +15,9 @@ accepted = ["LOD"]
 # quoted US spelling inside backticks reaches the checker and must be recorded
 # here, scoped to the backticked form so the same word in prose is still caught.
 ignore = [
+  # The vendored uv_gate.py names uv's colour variables; the file is
+  # byte-for-byte canonical, so exempt those two names.
+  '\b(NO|FORCE)_COLOR\b',
   'Center \| Microsoft Learn',
   'game engine for modeling',
   # The documentation style guide's own example of a US spelling kept inside
