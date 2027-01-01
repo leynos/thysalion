@@ -80,7 +80,7 @@ fn pinned_checker(run: &str) -> Check {
         pinned_commit()?
     );
     let wanted = [
-        ("uv tool run", "run through uv tool run"),
+        ("uv_gate.py tool", "run through the uv gate"),
         ("--python 3.13", "run under Python 3.13"),
         (source.as_str(), "run from the pinned source"),
     ];
