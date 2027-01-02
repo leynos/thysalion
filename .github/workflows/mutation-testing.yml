@@ -28,9 +28,9 @@ jobs:
     uses: leynos/shared-actions/.github/workflows/mutation-cargo.yml@56b5ee0bdce16f04c9dab3a401be5a5fdedacd11
     with:
       paths: "crates/demos/src/,crates/harness/src/,crates/knowledge/src/,crates/presentation/src/,crates/sim/src/,crates/test-support/src/,crates/world/src/,src/"
-      extra-args: "--all-features --workspace --file crates/world/src/grid/voxel_index.rs"
+      extra-args: "--all-features --workspace"
       install-mold: "true"
-      shard-count: 1
+      shard-count: 4
 
   # Raise an issue when a scheduled run fails, and comment on it while it stays
   # open. Only failed runs join the concurrency group, so that a passing run
